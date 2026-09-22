@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '@/lib/api'
 import { cn, errMsg } from '@/lib/utils'
+import { STATE_LABEL, STATE_TAG, type SeasonState } from '@/lib/seasonState'
 
 /**
  * My Leagues — every league in one place, each card leading with the
@@ -25,6 +26,9 @@ interface Card {
   trade?: { action: 'buy' | 'sell' | 'hold' | 'reassess'; text: string; needs: string[]; surplus: string[] }
   error?: string
   lineup_error?: string
+  season?: { state: SeasonState; text: string; line: string; allplay: { wins: number; losses: number }; exp_wins: number | null; luck: number | null
+             odds: number; odds_healthy: number; in_playoffs: boolean; games_back: number; deficit: number; injured: string[]; pf_rank: number
+             sos: { faced_rank: number | null; remaining_rank: number | null } }
 }
 
 interface HomeData { week: number; leagues: Card[]; attention: { lineups: number; waivers: number; trades: number } }
@@ -107,6 +111,18 @@ export default function Home() {
                 <div className="text-base font-semibold leading-tight">{c.name}</div>
 
                 {c.error && <div className="text-xs text-red-400">{c.error}</div>}
+                {c.season && c.season.state !== 'early' && (
+                  <div className="rounded-md border border-border/60 bg-muted/20 p-2.5 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={cn('rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider', STATE_TAG[c.season.state])}>{STATE_LABEL[c.season.state]}</span>
+                      <span className="text-[11px] text-muted-foreground tabular-nums">
+                        all-play {c.season.allplay.wins}-{c.season.allplay.losses} · {c.season.odds}%{c.season.odds_healthy !== c.season.odds ? <span className="text-violet-400">→{c.season.odds_healthy}%</span> : ''} playoffs
+                      </span>
+                    </div>
+                    <div className="text-xs text-muted-foreground">{c.season.text}</div>
+                    <Link to={`/season?${q(c)}`} className="text-[11px] text-muted-foreground underline underline-offset-2">Season check</Link>
+                  </div>
+                )}
                 {c.status === 'pre_draft' && (
                   <div className="text-sm text-muted-foreground">Draft not started — <Link to="/draft" className="underline underline-offset-2">prep the autopilot queue</Link></div>
                 )}

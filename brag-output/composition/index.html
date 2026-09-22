@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Dynasty Advisor — brag</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: oklch(0.14 0.008 70);
+        --card: oklch(0.2 0.008 70);
+        --card2: oklch(0.17 0.008 70);
+        --border: oklch(0.3 0.01 70);
+        --fg: oklch(0.92 0.008 80);
+        --muted: oklch(0.68 0.02 70);
+        --amber: oklch(0.8 0.13 75);
+        --amber-ink: oklch(0.2 0.03 75);
+        --green: #4ade80;
+        --yellow: #facc15;
+        --red: #f87171;
+        --sans: "IBM Plex Sans", sans-serif;
+        --mono: "IBM Plex Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0d0b09; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font-family: var(--sans); }
+      .clip { position: absolute; inset: 0; }
+      .center { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+      .mono { font-family: var(--mono); }
+
+      #glow { position: absolute; inset: 0; background: radial-gradient(60% 70% at 40% 50%, oklch(0.8 0.13 75 / 0.16), transparent 70%); }
+      #grid { position: absolute; inset: 0; background-image: linear-gradient(oklch(0.3 0.01 70 / 0.22) 1px, transparent 1px), linear-gradient(90deg, oklch(0.3 0.01 70 / 0.22) 1px, transparent 1px); background-size: 96px 96px; }
+
+      /* scene 1 */
+      #hook { width: 1390px; font-family: var(--mono); font-size: 56px; font-weight: 500; white-space: pre; color: var(--fg); display: flex; align-items: center; }
+      #hook-cursor { display: block; width: 26px; height: 64px; margin-left: 8px; background: var(--amber); }
+
+      /* scene 2 + 5 */
+      .title-stack { display: flex; flex-direction: column; align-items: center; }
+      .big-title { font-size: 136px; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; }
+      .rule { display: block; width: 560px; height: 6px; margin-top: 26px; background: var(--amber); }
+      .sub { margin-top: 38px; font-family: var(--mono); font-size: 32px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+      .tag { margin-top: 40px; font-size: 46px; font-weight: 400; color: var(--fg); white-space: nowrap; }
+      .foot { margin-top: 56px; font-family: var(--mono); font-size: 24px; letter-spacing: 0.18em; color: var(--muted); white-space: nowrap; }
+
+      /* app window */
+      #win { position: absolute; left: 100px; top: 110px; width: 1270px; height: 860px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+      #win-head { height: 66px; padding: 0 30px; display: flex; align-items: center; gap: 34px; border-bottom: 1px solid var(--border); }
+      #brand { font-size: 25px; font-weight: 600; letter-spacing: -0.01em; }
+      #nav { display: flex; gap: 24px; font-size: 19px; color: var(--muted); }
+      #nav .on { color: var(--amber); }
+      .body { position: absolute; left: 0; top: 66px; width: 100%; height: 794px; padding: 28px 34px; }
+      .h1row { display: flex; align-items: center; gap: 22px; margin-bottom: 18px; }
+      .h1 { font-size: 38px; font-weight: 600; letter-spacing: -0.02em; }
+      .toggle { display: flex; border: 1px solid var(--border); font-size: 19px; }
+      .toggle div { padding: 7px 18px; color: var(--muted); }
+      .toggle .on { background: var(--amber); color: var(--amber-ink); font-weight: 600; }
+      .needs { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-size: 20px; color: var(--muted); }
+      .need { font-family: var(--mono); font-size: 20px; padding: 6px 16px; border: 1px solid var(--border); color: var(--fg); background: var(--card); }
+      #need-rb { border-color: #b45353; }
+      .redtag { font-family: var(--mono); font-size: 16px; color: var(--red); }
+
+      .tcard { width: 100%; height: 170px; margin-bottom: 14px; padding: 18px 22px; background: var(--card); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+      .trow { display: flex; align-items: center; justify-content: space-between; }
+      .tmeta { display: flex; align-items: baseline; gap: 16px; }
+      .tname { font-size: 27px; font-weight: 500; }
+      .posture { font-size: 20px; font-weight: 500; }
+      .p-rebuild { color: #60a5fa; } .p-mid { color: var(--muted); } .p-contend { color: #fb923c; }
+      .depth { font-family: var(--mono); font-size: 20px; color: var(--green); }
+      .trades { font-size: 20px; color: var(--muted); }
+      .fit { display: flex; align-items: center; gap: 12px; }
+      .fit-l { font-size: 19px; color: var(--muted); }
+      .fit-track { width: 150px; height: 9px; background: oklch(0.26 0.01 70); overflow: hidden; }
+      .fit-fill { display: block; width: 100%; height: 100%; transform-origin: 0 50%; }
+      .fit-n { font-family: var(--mono); font-size: 22px; width: 38px; text-align: right; color: var(--fg); }
+      .tsum { font-size: 21px; color: var(--muted); }
+      .chips { display: flex; gap: 10px; }
+      .chip { font-family: var(--mono); font-size: 18px; padding: 5px 12px; border: 1px solid var(--border); color: var(--muted); }
+      .chip.av { border-color: #15803d; background: rgba(5, 46, 22, 0.55); color: #86efac; }
+
+      #cursor { position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); border: 2px solid rgba(255, 255, 255, 0.8); z-index: 5; }
+
+      /* deal builder */
+      .pkg { width: 100%; padding: 22px 24px; background: var(--card2); border: 1px solid var(--border); margin-bottom: 18px; }
+      .pkg-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+      .pkg-kind { font-size: 23px; font-weight: 600; }
+      .pkg-price { font-family: var(--mono); font-size: 23px; color: var(--green); }
+      .pkg-items { font-family: var(--mono); font-size: 23px; margin-bottom: 6px; }
+      .pkg-why { font-size: 20px; color: var(--muted); margin-bottom: 6px; }
+      .pkg-load { font-size: 20px; color: var(--amber); }
+      .cols { display: flex; gap: 18px; margin-bottom: 36px; }
+      .col { flex: 1; padding: 16px 20px; background: var(--card); border: 1px solid var(--border); }
+      .col-h { font-size: 17px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+      .asset { display: flex; justify-content: space-between; font-size: 23px; padding: 5px 0; }
+      .asset span:last-child { font-family: var(--mono); color: var(--muted); }
+      .meter { margin-bottom: 38px; }
+      .meter-h { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 9px; }
+      .meter-h em { font-style: normal; font-weight: 400; text-transform: none; letter-spacing: 0; }
+      .bar { position: relative; width: 1200px; height: 24px; display: flex; }
+      .bar div { height: 100%; }
+      .mark { position: absolute; left: -4px; top: -8px; width: 8px; height: 40px; background: var(--fg); box-shadow: 0 0 0 2px var(--bg); }
+      .lens { position: absolute; top: 0; }
+      .lens.circle { left: -12px; width: 24px; height: 24px; border-radius: 50%; background: var(--bg); border: 4px solid var(--fg); }
+      .lens.diamond { left: -10px; top: 2px; width: 20px; height: 20px; background: #3b82f6; border: 2px solid var(--bg); }
+      .scale { display: flex; justify-content: space-between; width: 1200px; margin-top: 8px; font-family: var(--mono); font-size: 17px; color: var(--muted); }
+      #verdict { display: inline-block; font-family: var(--mono); font-size: 21px; padding: 6px 14px; border: 1px solid #166534; background: rgba(5, 46, 22, 0.55); color: #86efac; }
+
+      /* captions */
+      .cap { position: absolute; left: 1436px; top: 0; width: 430px; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 26px; }
+      .cap p { font-size: 46px; font-weight: 500; line-height: 1.18; letter-spacing: -0.015em; color: var(--fg); }
+      .cap p.dim { color: var(--amber); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="21.5" data-width="1920" data-height="1080">
+      <div id="bgl" class="clip" data-start="0" data-duration="21.5" data-track-index="0">
+        <div id="grid"></div>
+        <div id="glow"></div>
+      </div>
+
+      <section id="s1" class="clip" data-start="0" data-duration="3.5" data-track-index="1">
+        <div class="center"><div id="hook"><span id="hook-text"></span><span id="hook-cursor"></span></div></div>
+      </section>
+
+      <section id="s2" class="clip" data-start="3.4" data-duration="3.2" data-track-index="2">
+        <div class="center">
+          <div id="s2-stack" class="title-stack">
+            <div id="s2-title" class="big-title">Dynasty Advisor</div>
+            <span id="s2-rule" class="rule"></span>
+            <div id="s2-sub" class="sub">every league trade: graded, profiled, priced.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="app" class="clip" data-start="6.3" data-duration="11.5" data-track-index="3">
+        <div id="win-fade">
+          <div id="win">
+            <div id="win-head">
+              <div id="brand">Dynasty Advisor</div>
+              <div id="nav"><span>My Leagues</span><span>Live</span><span>Dynasty</span><span class="on">Trade Hub</span><span>Draft</span><span>Redraft</span><span>Start/Sit</span><span>Waivers</span></div>
+            </div>
+
+            <div id="body-a" class="body">
+              <div class="h1row">
+                <div class="h1">Trade Hub</div>
+                <div class="toggle"><div class="on">Acquire</div><div>Sell</div></div>
+              </div>
+              <div class="needs">
+                <span>Where your teams are thin</span>
+                <span class="need">QB</span><span id="need-rb" class="need">RB</span><span class="need">WR</span><span class="need">TE</span>
+                <span class="redtag">red need</span>
+              </div>
+              <div id="tc1" class="tcard">
+                <div class="trow">
+                  <div class="tmeta"><span class="tname">hailmary_hank</span><span class="posture p-rebuild">Rebuilding</span><span class="depth">+34% depth</span><span class="trades">14 trades</span></div>
+                  <div class="fit"><span class="fit-l">Fit</span><div class="fit-track"><span id="ff1" class="fit-fill" style="background:#22c55e"></span></div><span id="fn1" class="fit-n">0</span></div>
+                </div>
+                <div class="tsum">undersold RBs before (82% avg over 5 trades) · rebuilding, wants picks</div>
+                <div class="chips"><span class="chip av">Bijan Robinson</span><span class="chip av">Tyjae Spears</span><span class="chip">Chase Brown</span></div>
+              </div>
+              <div id="tc2" class="tcard">
+                <div class="trow">
+                  <div class="tmeta"><span class="tname">TaxiSquadTom</span><span class="posture p-mid">Middling</span><span class="depth">+18% depth</span><span class="trades">9 trades</span></div>
+                  <div class="fit"><span class="fit-l">Fit</span><div class="fit-track"><span id="ff2" class="fit-fill" style="background:#22c55e"></span></div><span id="fn2" class="fit-n">0</span></div>
+                </div>
+                <div class="tsum">pays a premium for future 1sts · crowded RB room</div>
+                <div class="chips"><span class="chip av">Kyren Williams</span><span class="chip">Jaylen Warren</span></div>
+              </div>
+              <div id="tc3" class="tcard">
+                <div class="trow">
+                  <div class="tmeta"><span class="tname">zero_rb_zoe</span><span class="posture p-contend">Contending</span><span class="trades">6 trades</span></div>
+                  <div class="fit"><span class="fit-l">Fit</span><div class="fit-track"><span id="ff3" class="fit-fill" style="background:#eab308"></span></div><span id="fn3" class="fit-n">0</span></div>
+                </div>
+                <div class="tsum">players-only trader — lead with a player offer, not picks</div>
+                <div class="chips"><span class="chip">James Cook</span></div>
+              </div>
+              <div id="cursor" data-layout-allow-overflow></div>
+            </div>
+
+            <div id="body-b" class="body">
+              <div class="h1row"><div class="h1">Deal builder</div><div class="trades">with hailmary_hank · Rebuilding</div></div>
+              <div id="pkg" class="pkg">
+                <div class="pkg-top"><span class="pkg-kind">Picks package</span><span class="pkg-price">give 8.4k · their price 8.1k</span></div>
+                <div class="pkg-items">2027 1st + 2028 2nd</div>
+                <div class="pkg-why">rebuilding and short on 2027 picks — he has taken picks in 71% of his trades</div>
+                <div class="pkg-load">▸ load into deal builder</div>
+              </div>
+              <div id="cols" class="cols">
+                <div class="col"><div class="col-h">You send</div><div class="asset"><span>2027 1st (mid)</span><span>5.9k</span></div><div class="asset"><span>2028 2nd</span><span>2.5k</span></div></div>
+                <div class="col"><div class="col-h">You get</div><div class="asset"><span>Bijan Robinson · RB</span><span>9.2k</span></div><div class="asset"><span>his price to you</span><span>8.1k</span></div></div>
+              </div>
+              <div id="m1" class="meter">
+                <div class="meter-h">Will they take it? <em>(our values + their trade history)</em> <span id="verdict">fair · inside his deal zone</span></div>
+                <div class="bar">
+                  <div style="width:31.25%;background:rgba(248,113,113,.7)"></div><div style="width:12.5%;background:rgba(250,204,21,.7)"></div><div style="width:18.75%;background:rgba(34,197,94,.8)"></div><div style="width:18.75%;background:rgba(250,204,21,.7)"></div><div style="width:18.75%;background:rgba(248,113,113,.7)"></div>
+                  <span id="mark" class="mark" data-layout-allow-overflow></span>
+                </div>
+                <div class="scale"><span>they reject</span><span>deal zone</span><span>they grab it</span></div>
+              </div>
+              <div id="m2" class="meter">
+                <div class="meter-h">Is it a fair price? <em>(you give ÷ you get, by source)</em></div>
+                <div class="bar" style="background:linear-gradient(to right, rgba(34,197,94,.8), rgba(148,163,184,.45) 46%, rgba(148,163,184,.45) 54%, rgba(248,113,113,.8))">
+                  <span id="l-ours" class="mark" data-layout-allow-overflow></span>
+                  <span id="l-mkt" class="lens circle" data-layout-allow-overflow></span>
+                  <span id="l-exp" class="lens diamond" data-layout-allow-overflow></span>
+                </div>
+                <div class="scale"><span>you win</span><span>even</span><span>you overpay</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="cap-a" class="clip" data-start="6.8" data-duration="5.4" data-track-index="4">
+        <div class="cap"><p id="ca1">say what you need.</p><p id="ca2" class="dim">it ranks who'll sell.</p></div>
+      </div>
+      <div id="cap-b" class="clip" data-start="12.8" data-duration="4.9" data-track-index="5">
+        <div class="cap"><p id="cb1">priced from their history.</p><p id="cb2" class="dim">not a generic chart.</p></div>
+      </div>
+
+      <section id="s5" class="clip" data-start="17.6" data-duration="3.9" data-track-index="6">
+        <div class="center">
+          <div class="title-stack">
+            <div id="s5-title" class="big-title">Dynasty Advisor</div>
+            <span id="s5-rule" class="rule"></span>
+            <div id="s5-tag" class="tag">know their price before they do.</div>
+            <div id="s5-foot" class="foot">SLEEPER · DYNASTY · SUPERFLEX</div>
+          </div>
+        </div>
+      </section>
+
+      <audio id="bgm" src="assets/music/happy-beats-business-moves-vol-10-by-ende-dot-app.mp3" data-start="0" data-duration="21.5" data-track-index="10" data-volume="0.3"></audio>
+      <audio id="key-0" src="assets/sfx/keyboard/keypress-003.wav" data-start="0.25" data-duration="0.25" data-track-index="11" data-volume="0.4"></audio>
+      <audio id="key-1" src="assets/sfx/keyboard/keypress-023.wav" data-start="0.37" data-duration="0.25" data-track-index="12" data-volume="0.4"></audio>
+      <audio id="key-2" src="assets/sfx/keyboard/keypress-011.wav" data-start="0.48" data-duration="0.25" data-track-index="13" data-volume="0.4"></audio>
+      <audio id="key-3" src="assets/sfx/keyboard/keypress-031.wav" data-start="0.60" data-duration="0.25" data-track-index="14" data-volume="0.4"></audio>
+      <audio id="key-4" src="assets/sfx/keyboard/keypress-019.wav" data-start="0.71" data-duration="0.25" data-track-index="15" data-volume="0.4"></audio>
+      <audio id="key-5" src="assets/sfx/keyboard/keypress-007.wav" data-start="0.83" data-duration="0.25" data-track-index="16" data-volume="0.4"></audio>
+      <audio id="key-6" src="assets/sfx/keyboard/keypress-027.wav" data-start="0.95" data-duration="0.25" data-track-index="17" data-volume="0.4"></audio>
+      <audio id="key-7" src="assets/sfx/keyboard/keypress-015.wav" data-start="1.06" data-duration="0.25" data-track-index="18" data-volume="0.4"></audio>
+      <audio id="key-8" src="assets/sfx/keyboard/keypress-003.wav" data-start="1.18" data-duration="0.25" data-track-index="19" data-volume="0.4"></audio>
+      <audio id="key-9" src="assets/sfx/keyboard/keypress-023.wav" data-start="1.30" data-duration="0.25" data-track-index="20" data-volume="0.4"></audio>
+      <audio id="key-10" src="assets/sfx/keyboard/keypress-011.wav" data-start="1.41" data-duration="0.25" data-track-index="21" data-volume="0.4"></audio>
+      <audio id="key-11" src="assets/sfx/keyboard/keypress-031.wav" data-start="1.53" data-duration="0.25" data-track-index="22" data-volume="0.4"></audio>
+      <audio id="key-12" src="assets/sfx/keyboard/keypress-019.wav" data-start="1.65" data-duration="0.25" data-track-index="23" data-volume="0.4"></audio>
+      <audio id="key-13" src="assets/sfx/keyboard/keypress-007.wav" data-start="1.76" data-duration="0.25" data-track-index="24" data-volume="0.4"></audio>
+      <audio id="sfx-click" src="assets/sfx/interface/click_003.ogg" data-start="7.0" data-duration="0.01" data-track-index="30" data-volume="0.6"></audio>
+      <audio id="sfx-c1" src="assets/sfx/interface/drop_001.ogg" data-start="7.33" data-duration="0.1" data-track-index="31" data-volume="0.5"></audio>
+      <audio id="sfx-c2" src="assets/sfx/interface/drop_002.ogg" data-start="8.71" data-duration="0.19" data-track-index="32" data-volume="0.45"></audio>
+      <audio id="sfx-c3" src="assets/sfx/interface/drop_001.ogg" data-start="9.81" data-duration="0.1" data-track-index="33" data-volume="0.45"></audio>
+      <audio id="sfx-lock" src="assets/sfx/impact/impactSoft_medium_001.ogg" data-start="15.8" data-duration="0.18" data-track-index="34" data-volume="0.6"></audio>
+      <audio id="sfx-bell" src="assets/sfx/impact/impactBell_heavy_000.ogg" data-start="18.0" data-duration="1.48" data-track-index="35" data-volume="0.32"></audio>
+    </div>
+
+    <script>
+      var ENERGY = [0.2, 0.3, 0.37, 0.41, 0.42, 0.43, 0.43, 0.44, 0.4, 0.32, 0.22, 0.15, 0.1, 0.06, 0.04, 0.04, 0.13, 0.26, 0.34, 0.39, 0.42, 0.43, 0.44, 0.44, 0.41, 0.34, 0.24, 0.16, 0.15, 0.23, 0.27, 0.3, 0.32, 0.31, 0.24, 0.17, 0.14, 0.22, 0.22, 0.17, 0.14, 0.19, 0.24, 0.29, 0.31, 0.3, 0.23, 0.16, 0.15, 0.31, 0.39, 0.43, 0.45, 0.43, 0.34, 0.24, 0.18, 0.26, 0.34, 0.38, 0.4, 0.41, 0.42, 0.43, 0.43, 0.41, 0.44, 0.45, 0.45, 0.44, 0.43, 0.43, 0.4, 0.33, 0.23, 0.15, 0.1, 0.07, 0.04, 0.03, 0.02, 0.1, 0.25, 0.32, 0.36, 0.38, 0.38, 0.38, 0.37, 0.36, 0.28, 0.19, 0.13, 0.1, 0.2, 0.32, 0.39, 0.43, 0.43, 0.35, 0.25, 0.18, 0.17, 0.16, 0.12, 0.1, 0.2, 0.31, 0.38, 0.42, 0.42, 0.37, 0.27, 0.18, 0.27, 0.37, 0.41, 0.41, 0.4, 0.37, 0.31, 0.24, 0.22, 0.33, 0.4, 0.47, 0.52, 0.53, 0.53, 0.49, 0.42, 0.43, 0.38, 0.35, 0.32, 0.3, 0.3, 0.3, 0.3, 0.3, 0.26, 0.2, 0.14, 0.09, 0.06, 0.04, 0.05, 0.17, 0.25, 0.33, 0.39, 0.42, 0.41, 0.39, 0.36, 0.31, 0.22, 0.15, 0.1, 0.11, 0.2, 0.24, 0.27, 0.3, 0.28, 0.22, 0.16, 0.14, 0.2, 0.18, 0.14, 0.14, 0.22, 0.28, 0.32, 0.33, 0.3, 0.22, 0.16, 0.15, 0.27, 0.33, 0.37, 0.38, 0.36, 0.27, 0.19, 0.14, 0.24, 0.33, 0.39, 0.44, 0.46, 0.47, 0.48, 0.48, 0.52, 0.55, 0.53, 0.51, 0.5, 0.47, 0.39, 0.27, 0.18, 0.13, 0.09, 0.06, 0.04, 0.03, 0.02, 0.01, 0.12, 0.35, 0.4, 0.43, 0.45, 0.46, 0.46, 0.46, 0.42, 0.31, 0.21, 0.14, 0.11, 0.21, 0.31, 0.38, 0.43, 0.49, 0.38, 0.27, 0.2, 0.25, 0.35, 0.41, 0.38, 0.38, 0.39, 0.4, 0.41, 0.41, 0.37, 0.3, 0.22, 0.27, 0.4, 0.46, 0.49, 0.48, 0.44, 0.37, 0.28, 0.27, 0.35, 0.43, 0.48, 0.51, 0.5, 0.4, 0.3, 0.28, 0.35, 0.42, 0.46, 0.49, 0.51, 0.5, 0.48, 0.45, 0.4, 0.31, 0.21, 0.14, 0.09, 0.06, 0.04, 0.05, 0.18, 0.31, 0.37, 0.41, 0.45, 0.46, 0.48, 0.47, 0.4, 0.29, 0.2, 0.13, 0.14, 0.25, 0.32, 0.37, 0.41, 0.41, 0.34, 0.25, 0.2, 0.22, 0.21, 0.19, 0.2, 0.26, 0.3, 0.35, 0.36, 0.3, 0.23, 0.18, 0.21, 0.32, 0.39, 0.43, 0.45, 0.42, 0.33, 0.25, 0.21, 0.3, 0.4, 0.46, 0.49, 0.49, 0.48, 0.48, 0.46, 0.45, 0.43, 0.43, 0.44, 0.43, 0.43, 0.42, 0.38, 0.3, 0.21, 0.14, 0.09, 0.06, 0.04, 0.03, 0.02, 0.13, 0.33, 0.38, 0.42, 0.44, 0.46, 0.46, 0.44, 0.36, 0.25, 0.18, 0.12, 0.11, 0.22, 0.31, 0.36, 0.39, 0.41, 0.33, 0.24, 0.16, 0.15, 0.13, 0.1, 0.08, 0.2, 0.36, 0.46, 0.51, 0.52, 0.42, 0.33, 0.27, 0.36, 0.46, 0.49, 0.51, 0.51, 0.48, 0.41, 0.3, 0.3, 0.39, 0.44, 0.48, 0.51, 0.52, 0.51, 0.43, 0.37, 0.41, 0.43, 0.42, 0.41, 0.39, 0.37, 0.36, 0.36, 0.31, 0.23, 0.15, 0.1, 0.07, 0.05, 0.03, 0.05, 0.19, 0.31, 0.39, 0.43, 0.45, 0.46, 0.46, 0.44, 0.36, 0.25, 0.17, 0.12, 0.17, 0.25, 0.31, 0.36, 0.37, 0.34, 0.27, 0.19, 0.16, 0.19, 0.17, 0.13, 0.18, 0.29, 0.37, 0.43, 0.42, 0.33, 0.24, 0.18, 0.2, 0.34, 0.44, 0.48, 0.48, 0.4, 0.31, 0.25, 0.23, 0.3, 0.35, 0.39, 0.41, 0.42, 0.43, 0.44, 0.42, 0.47, 0.51, 0.52, 0.52, 0.53, 0.52, 0.48, 0.36, 0.24, 0.16, 0.11, 0.07, 0.05, 0.03, 0.02, 0.02, 0.16, 0.36, 0.41, 0.44, 0.46, 0.48, 0.49, 0.49, 0.44, 0.32, 0.22, 0.15, 0.13, 0.22, 0.3, 0.34, 0.37, 0.43, 0.34, 0.24, 0.17, 0.18, 0.18, 0.13, 0.12, 0.24, 0.34, 0.4, 0.44, 0.43, 0.35, 0.26, 0.21, 0.26, 0.33, 0.4, 0.46, 0.49, 0.45, 0.34, 0.24, 0.26, 0.39, 0.45, 0.47, 0.48, 0.5, 0.51, 0.51, 0.49, 0.52, 0.53, 0.52, 0.48, 0.45, 0.41, 0.37, 0.33, 0.25, 0.17, 0.11, 0.08, 0.05, 0.03, 0.02, 0.07, 0.22, 0.3, 0.32, 0.32, 0.32, 0.31, 0.31, 0.29, 0.23, 0.16, 0.1, 0.07, 0.13, 0.22, 0.31, 0.35, 0.41, 0.42, 0.35, 0.27, 0.22, 0.22, 0.17, 0.12, 0.12, 0.23, 0.31, 0.36, 0.38, 0.34, 0.24, 0.16, 0.19, 0.27, 0.36, 0.42, 0.42, 0.38, 0.28, 0.19, 0.15, 0.24, 0.34, 0.41, 0.44, 0.46, 0.48, 0.48, 0.48, 0.51, 0.52, 0.54, 0.55, 0.54, 0.53, 0.52, 0.5, 0.4, 0.28, 0.19, 0.12, 0.08, 0.05, 0.04, 0.04, 0.21, 0.35, 0.43, 0.47, 0.49, 0.49, 0.49, 0.47, 0.38, 0.26, 0.17, 0.12, 0.11, 0.22, 0.32, 0.39, 0.44, 0.43, 0.38, 0.3, 0.23, 0.22, 0.19, 0.13, 0.11, 0.18, 0.27, 0.33, 0.37, 0.36, 0.31, 0.24, 0.2, 0.29, 0.36, 0.42, 0.46, 0.49, 0.46, 0.36, 0.27, 0.25, 0.29, 0.33, 0.36, 0.37, 0.39, 0.4, 0.42, 0.43, 0.44, 0.43, 0.42, 0.41, 0.37];
+      var HOOK = "every manager in your league has a tell.";
+      var S = { t: 0, chars: 0, glow: 0.5, gx: 50 };
+      var hookText = document.getElementById("hook-text");
+      var hookCursor = document.getElementById("hook-cursor");
+      var glow = document.getElementById("glow");
+      function paint() {
+        var t = S.t;
+        var e = ENERGY[Math.min(ENERGY.length - 1, Math.max(0, Math.floor(t * 30)))] || 0;
+        hookText.textContent = HOOK.slice(0, Math.round(S.chars));
+        // cursor: solid while typing, then a deterministic blink
+        var typing = t > 0.25 && t < 1.8;
+        hookCursor.style.opacity = typing || Math.floor(t * 2.5) % 2 === 0 ? 1 : 0;
+        // audio-reactive: amber room glow breathes with the low band
+        glow.style.opacity = (S.glow * (0.7 + e * 0.9)).toFixed(3);
+        glow.style.backgroundPosition = "0 0";
+      }
+
+      var tl = gsap.timeline({ paused: true });
+      tl.to(S, { t: 21.5, duration: 21.5, ease: "none", onUpdate: paint }, 0);
+
+      // scene 1 — typed hook
+      tl.to(S, { chars: HOOK.length, duration: 1.55, ease: "none", onUpdate: paint }, 0.25);
+      tl.to("#hook", { opacity: 0, y: -18, duration: 0.3, ease: "power2.in" }, 3.12);
+
+      // scene 2 — reveal
+      tl.fromTo("#s2-title", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 3.5);
+      tl.fromTo("#s2-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 3.75);
+      tl.fromTo("#s2-sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 3.95);
+      tl.to(S, { glow: 1, duration: 0.8, ease: "power2.out", onUpdate: paint }, 3.5);
+      tl.to("#s2-stack", { opacity: 0, scale: 0.97, duration: 0.3, ease: "power2.in" }, 6.2);
+
+      // scene 3 — Trade Hub
+      tl.fromTo("#win-fade", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 6.35);
+      tl.set("#body-b", { opacity: 0 }, 0);
+      tl.fromTo("#cursor", { opacity: 0, x: 700, y: 420 }, { opacity: 1, x: 398, y: 108, duration: 0.55, ease: "power2.inOut" }, 6.45);
+      tl.to("#cursor", { scale: 0.7, duration: 0.08, ease: "power1.out" }, 6.98);
+      tl.to("#cursor", { scale: 1, duration: 0.15, ease: "power1.out" }, 7.08);
+      tl.to("#need-rb", { backgroundColor: "oklch(0.8 0.13 75)", color: "oklch(0.2 0.03 75)", borderColor: "oklch(0.8 0.13 75)", duration: 0.12 }, 7.0);
+      tl.to("#cursor", { opacity: 0, duration: 0.3 }, 7.5);
+      tl.fromTo("#ca1", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 6.9);
+      // beat-grid: card 1 at 7.35s, card 2 at 8.73s, card 3 at 9.83s (every other beat — readable text)
+      [[1, 7.35, 0.88], [2, 8.73, 0.71], [3, 9.83, 0.52]].forEach(function (c) {
+        tl.fromTo("#tc" + c[0], { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, c[1]);
+        tl.fromTo("#ff" + c[0], { scaleX: 0 }, { scaleX: c[2], duration: 0.8, ease: "power2.out" }, c[1] + 0.2);
+        tl.fromTo("#fn" + c[0], { innerText: 0 }, { innerText: Math.round(c[2] * 100), snap: { innerText: 1 }, duration: 0.8, ease: "power2.out" }, c[1] + 0.2);
+      });
+      tl.fromTo("#ca2", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 8.95);
+      tl.to(["#ca1", "#ca2"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 11.85);
+
+      // scene 4 — deal builder
+      tl.to("#body-a", { opacity: 0, x: -40, duration: 0.35, ease: "power2.in" }, 12.0);
+      tl.fromTo("#body-b", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 12.35);
+      tl.fromTo("#pkg", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 12.5);
+      tl.fromTo("#cols", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 12.75);
+      tl.fromTo("#cb1", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 12.95);
+      tl.fromTo("#m1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 13.3);
+      tl.fromTo("#cb2", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 14.3);
+      // beat-locked: 15.82s — the marker settles in the deal zone and the verdict lands
+      tl.fromTo("#mark", { x: 130 }, { x: 640, duration: 1.75, ease: "power3.inOut" }, 14.07);
+      tl.fromTo("#verdict", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 15.82);
+      tl.fromTo("#m2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 16.1);
+      tl.fromTo("#l-ours", { opacity: 0, x: 470 }, { opacity: 1, x: 470, duration: 0.25 }, 16.4);
+      tl.fromTo("#l-mkt", { opacity: 0, x: 560 }, { opacity: 1, x: 560, duration: 0.25 }, 16.55);
+      tl.fromTo("#l-exp", { opacity: 0, x: 515, rotation: 45 }, { opacity: 1, x: 515, rotation: 45, duration: 0.25 }, 16.7);
+      tl.to(["#cb1", "#cb2"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 17.25);
+      tl.to("#win-fade", { opacity: 0, scale: 0.97, duration: 0.35, ease: "power2.in" }, 17.3);
+
+      // scene 5 — outro
+      // beat-locked: 18.01s — the name lands
+      tl.fromTo("#s5-title", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.4, ease: "power3.out" }, 18.01);
+      tl.fromTo("#s5-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 18.25);
+      tl.fromTo("#s5-tag", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 18.7);
+      tl.fromTo("#s5-foot", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 19.3);
+      tl.fromTo("#bgm", { volume: 0.3 }, { volume: 0, duration: 1.6, ease: "power1.in" }, 19.9);
+
+      paint();
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

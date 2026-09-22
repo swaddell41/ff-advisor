@@ -1,0 +1,2 @@
+Made Dynasty Advisor. It reads every trade my Sleeper league has ever made, profiles each manager's biases, and prices the deal from *their* history — not a generic chart.
+Every manager in your league has a tell.

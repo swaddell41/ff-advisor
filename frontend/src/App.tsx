@@ -14,6 +14,7 @@ const DraftCompanion = lazy(() => import('@/pages/DraftCompanion'))
 import RedraftEval from '@/pages/RedraftEval'
 import StartSit from '@/pages/StartSit'
 import Waivers from '@/pages/Waivers'
+import Season from '@/pages/Season'
 import Home from '@/pages/Home'
 import Live from '@/pages/Live'
 
@@ -134,6 +135,7 @@ export default function App() {
             <NavLink to="/redraft">Redraft</NavLink>
             <NavLink to="/lineup">Start/Sit</NavLink>
             <NavLink to="/waivers">Waivers</NavLink>
+            <NavLink to="/season">Season</NavLink>
             <NavLink to="/leagues">Browse Leagues</NavLink>
           </nav>
         </div>
@@ -165,6 +167,7 @@ export default function App() {
           <Route path="/redraft" element={<RedraftEval />} />
           <Route path="/lineup" element={<StartSit />} />
           <Route path="/waivers" element={<Waivers />} />
+          <Route path="/season" element={<Season />} />
           <Route path="/acquire" element={<Navigate to="/trade" replace />} />
           <Route path="/sell" element={<Navigate to="/trade?mode=sell" replace />} />
           <Route path="/leagues" element={<LeaguePicker />} />

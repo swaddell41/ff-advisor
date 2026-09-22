@@ -51,6 +51,26 @@ def lineup(platform: str, league_id: str, season: int = 2026,
     raise HTTPException(status_code=400, detail="platform must be sleeper or espn")
 
 
+@router.get("/api/season")
+def season_check(platform: str, league_id: str, season: int = 2026,
+                 roster_id: int | None = None, team_id: int | None = None):
+    """Is my record telling the truth? Luck, health, schedule, playoff odds."""
+    from app.season import season_espn, season_sleeper
+    uid = _require_user_id()
+    try:
+        if platform == "sleeper":
+            return season_sleeper(league_id, season, uid, roster_id)
+        if platform == "espn":
+            if team_id is None:
+                raise ValueError("team_id required for ESPN (pick your team)")
+            return season_espn(league_id, season, team_id)
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    raise HTTPException(status_code=400, detail="platform must be sleeper or espn")
+
+
 class SavedLeague(BaseModel):
     platform: str
     league_id: str

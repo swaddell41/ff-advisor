@@ -160,6 +160,16 @@ def current_nfl_week() -> int:
         return int(_WEEK_MEMO.get("week", 1))
 
 
+def _healthy_wk(v: dict | None, espn_proj: float, slpr_proj: float | None) -> float:
+    """What this player projects to in a week he's healthy: the best weekly
+    projection on the sheet (ESPN zeroes the injured weeks but keeps the
+    later ones), floored at this week's consensus. A player projected to
+    nothing all season isn't coming back, and that's the right answer."""
+    weeks = (v or {}).get("weeks") or {}
+    best = max((float(x or 0) for x in weeks.values()), default=0.0)
+    return round(max(best, blend(espn_proj, slpr_proj)), 1)
+
+
 def _wk_proj(v: dict | None, week: int) -> float:
     if not v:
         return 0.0
@@ -272,6 +282,7 @@ def _build_result(
         ),
         "optimal": optimal,
         "bench": bench,
+        "slots": slots,
         "flex_tips": flex_tips(
             [{**p, "slot": (current_slots or {}).get(p["name"])} for p in current]
         ),
@@ -338,6 +349,8 @@ def lineup_sleeper(league_id: str, season: int, user_id: str, roster_id: int | N
                 "start_pct": (v or {}).get("start_pct"),
                 "team": team,
                 "injury": (v or {}).get("injury") or (meta.get("injury_status") or ""),
+                "season": (v or {}).get("proj"),
+                "healthy_wk": _healthy_wk(v, espn_proj, slpr_proj),
                 **(vegas.get(team) or {}),
             }
 
@@ -397,6 +410,8 @@ def lineup_espn(league_id: str, season: int, team_id: int) -> dict:
                 "start_pct": (v or {}).get("start_pct"),
                 "team": tm,
                 "injury": (v or {}).get("injury") or p.get("injuryStatus") or "",
+                "season": (v or {}).get("proj"),
+                "healthy_wk": _healthy_wk(v, espn_proj, slpr_proj),
                 **(vegas.get(tm) or {}),
             }
             players.append(row)

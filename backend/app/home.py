@@ -19,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from app.db import get_connection
 from app.lineup import LIVE_ROSTER_TTL, current_nfl_week, lineup_espn, lineup_sleeper
+from app.season import season_espn, season_sleeper, summary as season_summary
 from app.waivers import waivers_espn, waivers_sleeper
 
 logger = logging.getLogger(__name__)
@@ -28,8 +29,10 @@ SLEEPER_TYPE = {0: "redraft", 1: "keeper", 2: "dynasty"}
 
 
 def trade_prompt(posture: str, wins: int, losses: int, rank: int | None, teams: int,
-                 week: int, needs: dict | None) -> dict:
-    """Buy / sell / hold / reassess, from stated posture + standings + needs."""
+                 week: int, needs: dict | None, season_state: str | None = None) -> dict:
+    """Buy / sell / hold / reassess, from stated posture + standings + needs.
+    The season check can overrule the standings: a record the scoring says
+    is unlucky (or an injury hole) is not a reason to sell."""
     need_pos = sorted(
         [p for p, d in (needs or {}).items() if d.get("label") in ("need", "slight need")],
         key=lambda p: -(needs[p].get("need_score") or 0),
@@ -43,6 +46,11 @@ def trade_prompt(posture: str, wins: int, losses: int, rank: int | None, teams: 
     rec = f"{wins}-{losses}"
     where = f"#{rank} of {teams}" if rank else ""
 
+    if season_state in ("unlucky", "injured") and not early and behind and posture != "rebuild":
+        what = "the scoring says the record is bad luck" if season_state == "unlucky" else "the roster is hurt, not bad"
+        return {"action": "hold", "text": f"{rec} ({where}) but {what} — hold; don't sell into the standings"
+                + (f". If you deal, it's a 2-for-1 at {need_pos[0]}" if need_pos else "") + ".",
+                "needs": need_pos, "surplus": surplus}
     if week <= 1 and games == 0:
         return {"action": "hold", "text": "Preseason — the trade market re-prices after week 1. Set your goal so this sharpens.",
                 "needs": need_pos, "surplus": surplus}
@@ -125,10 +133,16 @@ def _sleeper_card(conn_factory, uid: str, lg: dict, week: int, season: int) -> d
             "url": f"https://sleeper.com/leagues/{lg['league_id']}/team",
         }
         if league.get("status") in ("in_season", "complete") and mine:
+            lres = None
             try:
-                card["lineup"] = _lineup_summary(lineup_sleeper(lg["league_id"], season, uid))
+                lres = lineup_sleeper(lg["league_id"], season, uid)
+                card["lineup"] = _lineup_summary(lres)
             except Exception as e:
                 card["lineup_error"] = str(e)
+            try:
+                card["season"] = season_summary(season_sleeper(lg["league_id"], season, uid, lineup_res=lres))
+            except Exception as e:
+                card["season_error"] = str(e)
             try:
                 card["waivers"] = _waiver_summary(waivers_sleeper(lg["league_id"], season, uid))
             except Exception as e:
@@ -146,7 +160,8 @@ def _sleeper_card(conn_factory, uid: str, lg: dict, week: int, season: int) -> d
                 pass
             card["dynasty"] = True
             card["posture"] = {"value": posture, "is_override": is_override}
-            card["trade"] = trade_prompt(posture, wins, losses, rank, league.get("total_rosters") or 0, week, needs)
+            card["trade"] = trade_prompt(posture, wins, losses, rank, league.get("total_rosters") or 0, week, needs,
+                                         season_state=(card.get("season") or {}).get("state"))
         return card
     finally:
         conn.close()
@@ -172,10 +187,16 @@ def _espn_card(lg: dict, week: int, season: int) -> dict:
         "url": f"https://fantasy.espn.com/football/team?leagueId={lg['league_id']}&teamId={team_id or ''}&seasonId={season}",
     }
     if dd.get("drafted") and team_id:
+        lres = None
         try:
-            card["lineup"] = _lineup_summary(lineup_espn(lg["league_id"], season, team_id))
+            lres = lineup_espn(lg["league_id"], season, team_id)
+            card["lineup"] = _lineup_summary(lres)
         except Exception as e:
             card["lineup_error"] = str(e)
+        try:
+            card["season"] = season_summary(season_espn(lg["league_id"], season, team_id, lineup_res=lres))
+        except Exception as e:
+            card["season_error"] = str(e)
         try:
             card["waivers"] = _waiver_summary(waivers_espn(lg["league_id"], season, team_id))
         except Exception as e:
