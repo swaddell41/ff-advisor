@@ -385,3 +385,18 @@ def test_flex_tips_pair_each_partner_once_with_two_flex_seats():
         _st("LateTE", "TE", "TE", "2026-09-21T00:20Z"),
     ], "2026-09-20T12:00Z")
     assert sorted((t["move_in"], t["move_out"]) for t in tips) == [("LateRB", "EarlyRB"), ("LateTE", "EarlyTE")]
+
+
+def test_sleeper_week_starters_prefer_the_matchup_entry():
+    from app.lineup import sleeper_week_starters
+
+    class Client:
+        def get_matchups(self, league_id, week, ttl):
+            return [{"roster_id": 2, "starters": ["9", "8"]}, {"roster_id": 5, "starters": ["1", "2"]}]
+    roster = {"roster_id": 5, "starters": ["1", "3"]}          # roster list lags the set lineup
+    assert sleeper_week_starters(Client(), "L", 3, roster) == ["1", "2"]
+
+    class Down:
+        def get_matchups(self, *a, **k):
+            raise RuntimeError("sleeper down")
+    assert sleeper_week_starters(Down(), "L", 3, roster) == ["1", "3"]

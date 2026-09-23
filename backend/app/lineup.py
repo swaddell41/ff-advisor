@@ -294,6 +294,19 @@ def _build_result(
     }
 
 
+def sleeper_week_starters(client, league_id: str, week: int, roster: dict) -> list:
+    """The lineup set for THIS week. It lives on the week's matchup entry;
+    the roster's own `starters` list lags it (a lineup set for the coming
+    week shows up there only later), so that is only the fallback."""
+    try:
+        for m in client.get_matchups(league_id, week, ttl=LIVE_ROSTER_TTL) or []:
+            if m.get("roster_id") == roster.get("roster_id") and m.get("starters"):
+                return list(m["starters"])
+    except Exception:
+        logger.warning("matchup starters unavailable; using roster starters", exc_info=True)
+    return list(roster.get("starters") or [])
+
+
 def lineup_sleeper(league_id: str, season: int, user_id: str, roster_id: int | None = None) -> dict:
     from app.ingestion.sleeper import SleeperClient
 
@@ -321,7 +334,8 @@ def lineup_sleeper(league_id: str, season: int, user_id: str, roster_id: int | N
             raise ValueError("no roster for this user in that league (pass roster_id)")
 
         slots = [s for s in (league.get("roster_positions") or []) if s != "BN"]
-        starters = set(str(s) for s in (mine.get("starters") or []) if s and s != "0")
+        starter_ids = sleeper_week_starters(client, league_id, week, mine)
+        starters = set(str(s) for s in starter_ids if s and s != "0")
 
         vegas = fetch_vegas(conn, week)
         sproj = fetch_sleeper_projections(conn, season, week)
@@ -359,7 +373,7 @@ def lineup_sleeper(league_id: str, season: int, user_id: str, roster_id: int | N
         # Sleeper's `starters` is index-aligned with the non-bench roster_positions.
         current_slots = {
             prow(str(sid))["name"]: slot
-            for slot, sid in zip(slots, mine.get("starters") or [])
+            for slot, sid in zip(slots, starter_ids)
             if sid and str(sid) != "0"
         }
         u = users.get(mine.get("owner_id") or "", {})
