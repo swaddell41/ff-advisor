@@ -12,10 +12,11 @@ import { cn, errMsg } from '@/lib/utils'
 const POLL_MS = 30_000
 
 interface Starter { name: string; pos: string; slot: string; team: string; points: number; proj: number; proj_live?: number; game: { state: 'pre' | 'in' | 'post' | 'bye'; detail: string; frac?: number } }
-interface Side { name: string; owner?: string; points: number; proj_remaining: number; starters: Starter[]; yet_to_play: number; in_play: number }
+interface Side { name: string; owner?: string; record?: string | null; points: number; proj_remaining: number; starters: Starter[]; yet_to_play: number; in_play: number }
 interface Matchup {
   platform: 'sleeper' | 'espn'; league_id: string; league: string; week: number
   me: Side | null; opp: Side | null
+  win_prob?: number | null
   scoreboard: { a: { name: string; points: number }; b: { name: string; points: number } }[]
   median_on?: boolean
   median_auto?: boolean
@@ -234,7 +235,7 @@ export default function Live() {
     const key = `${m.platform}:${m.league_id}`
     const lead = m.me && m.opp ? m.me.points - m.opp.points : 0
     return (
-      <div key={key} className={cn('@container rounded-xl border bg-card p-4 space-y-3', close ? 'border-amber-500/50' : liveCount > 0 ? 'border-emerald-500/30' : 'border-border')}>
+      <div key={key} id={`m-${m.platform}-${m.league_id}`} className={cn('@container scroll-mt-4 rounded-xl border bg-card p-4 space-y-3', close ? 'border-amber-500/50' : liveCount > 0 ? 'border-emerald-500/30' : 'border-border')}>
         <div className="flex items-center justify-between">
           <div className="text-sm font-medium">{m.league}</div>
           <div className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-muted-foreground">
@@ -525,6 +526,41 @@ export default function Live() {
       </div>
 
       {error && <div className="text-sm text-red-400">{error}</div>}
+
+      {data && data.matchups.some((m) => m.me && m.opp) && (
+        <div className="rounded-lg border border-border divide-y divide-border">
+          {data.matchups.filter((m) => m.me && m.opp).map((m) => {
+            const me = m.me!, opp = m.opp!
+            const p = m.win_prob ?? 50
+            const decided = me.proj_remaining === 0 && opp.proj_remaining === 0 && me.yet_to_play + me.in_play + opp.yet_to_play + opp.in_play === 0
+            const tone = p >= 60 ? 'text-emerald-400' : p <= 40 ? 'text-red-400' : 'text-amber-400'
+            const bar = p >= 60 ? 'bg-emerald-500' : p <= 40 ? 'bg-red-500' : 'bg-amber-500'
+            return (
+              <a key={`${m.platform}:${m.league_id}`} href={`#m-${m.platform}-${m.league_id}`}
+                className="block px-3 py-2.5 hover:bg-muted/30">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                  <span className="truncate"><span className="text-foreground font-medium">{m.league}</span> · {m.platform}</span>
+                  {m.median_on && m.median && <span className="shrink-0">median {m.median.verdict}</span>}
+                </div>
+                <div className="mt-1 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+                  <div className="min-w-0">
+                    <div className="text-xs truncate">{me.name} <span className="text-muted-foreground">({me.record ?? '–'})</span></div>
+                    <div className="tabular-nums"><span className="text-lg font-semibold">{me.points.toFixed(2)}</span> <span className="text-xs text-muted-foreground">{(me.points + me.proj_remaining).toFixed(2)}</span></div>
+                  </div>
+                  <div className="flex flex-col items-center gap-1 w-28 sm:w-40">
+                    <span className={cn('text-xs font-semibold tabular-nums', tone)}>{decided ? (p >= 50 ? 'WON' : 'LOST') : `${p}%`}</span>
+                    <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden"><div className={cn('h-full', bar)} style={{ width: `${p}%` }} /></div>
+                  </div>
+                  <div className="min-w-0 text-right">
+                    <div className="text-xs truncate"><span className="text-muted-foreground">({opp.record ?? '–'})</span> {opp.name}</div>
+                    <div className="tabular-nums"><span className="text-xs text-muted-foreground">{(opp.points + opp.proj_remaining).toFixed(2)}</span> <span className="text-lg font-semibold">{opp.points.toFixed(2)}</span></div>
+                  </div>
+                </div>
+              </a>
+            )
+          })}
+        </div>
+      )}
 
       {sections.map((sec, i) => renderSection(sec, i))}
 

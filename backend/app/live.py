@@ -20,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import logging
+import math
 import requests
 
 from app.db import get_connection
@@ -209,13 +210,36 @@ def _remaining(s: dict) -> float:
     return 0.0
 
 
-def _side(name: str, owner: str, starters: list[dict], total: float | None = None) -> dict:
+# Points-variance per projected point still to come. Calibrated against
+# Sleeper's own in-game win odds across a Sunday of Sam's leagues (they land
+# within a few points of each other at c=10): a team with 130 projected
+# points left has a spread of about 36, with 12 left about 11.
+VAR_PER_PROJ_PT = 10.0
+
+
+def win_prob(me: dict | None, opp: dict | None) -> int | None:
+    """Chance my side finishes ahead, from the live score plus what's left.
+    Each side's remaining points ~ N(proj_remaining, VAR_PER_PROJ_PT × proj_remaining);
+    once nobody has anything left, it's simply who's ahead."""
+    if not me or not opp:
+        return None
+    diff = (me["points"] + me["proj_remaining"]) - (opp["points"] + opp["proj_remaining"])
+    var = VAR_PER_PROJ_PT * (me["proj_remaining"] + opp["proj_remaining"])
+    if var <= 0:
+        return 100 if diff > 0 else (0 if diff < 0 else 50)
+    z = diff / math.sqrt(var)
+    p = 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
+    return int(min(99, max(1, round(100 * p))))
+
+
+def _side(name: str, owner: str, starters: list[dict], total: float | None = None, record: str | None = None) -> dict:
     pts = round(sum(s["points"] for s in starters), 2) if total is None else round(float(total), 2)
     for s in starters:
         s["proj_live"] = round(float(s["points"]) + _remaining(s), 1)
     return {
         "name": name,
         "owner": owner,
+        "record": record,
         "points": pts,
         "proj_remaining": round(sum(_remaining(s) for s in starters), 1),
         "yet_to_play": sum(1 for s in starters if s["game"]["state"] == "pre"),
@@ -249,6 +273,11 @@ def live_sleeper(league_id: str, week: int, user_id: str, season: int = 2026) ->
             return ((u.get("metadata") or {}).get("team_name") or u.get("display_name") or f"Roster {rid}",
                     u.get("display_name") or "")
 
+        def record(rid: int) -> str:
+            rs = (by_roster.get(rid) or {}).get("settings") or {}
+            t = int(rs.get("ties") or 0)
+            return f"{int(rs.get('wins') or 0)}-{int(rs.get('losses') or 0)}" + (f"-{t}" if t else "")
+
         def starters_of(m: dict) -> list[dict]:
             rows = []
             pts = m.get("starters_points") or []
@@ -274,8 +303,8 @@ def live_sleeper(league_id: str, week: int, user_id: str, season: int = 2026) ->
 
         mine = next((m for m in matchups if str((by_roster.get(m["roster_id"]) or {}).get("owner_id")) == str(user_id)), None)
         opp = next((m for m in matchups if mine and m["matchup_id"] == mine["matchup_id"] and m["roster_id"] != mine["roster_id"]), None)
-        me_side = _side(*team_name(mine["roster_id"]), starters_of(mine), mine.get("points")) if mine else None
-        opp_side = _side(*team_name(opp["roster_id"]), starters_of(opp), opp.get("points")) if opp else None
+        me_side = _side(*team_name(mine["roster_id"]), starters_of(mine), mine.get("points"), record(mine["roster_id"])) if mine else None
+        opp_side = _side(*team_name(opp["roster_id"]), starters_of(opp), opp.get("points"), record(opp["roster_id"])) if opp else None
 
         board = []
         seen = set()
@@ -312,6 +341,11 @@ def live_espn(league_id: str, week: int, team_id: int, season: int = 2026, name:
         resp.raise_for_status()
         data = resp.json()
         names = {t["id"]: (t.get("name") or f"Team {t['id']}") for t in data.get("teams") or []}
+        records = {}
+        for t in data.get("teams") or []:
+            rec = (t.get("record") or {}).get("overall") or {}
+            ties = int(rec.get("ties") or 0)
+            records[t["id"]] = f"{int(rec.get('wins') or 0)}-{int(rec.get('losses') or 0)}" + (f"-{ties}" if ties else "")
         sched = [m for m in data.get("schedule") or [] if m.get("matchupPeriodId") == week]
 
         def total(s: dict) -> float:
@@ -346,8 +380,8 @@ def live_espn(league_id: str, week: int, team_id: int, season: int = 2026, name:
         if mine:
             me_raw = mine["home"] if (mine.get("home") or {}).get("teamId") == team_id else mine.get("away")
             opp_raw = mine["away"] if me_raw is mine.get("home") else mine.get("home")
-            me_side = _side(names.get(me_raw.get("teamId"), ""), "", starters_of(me_raw), total(me_raw)) if me_raw else None
-            opp_side = _side(names.get(opp_raw.get("teamId"), ""), "", starters_of(opp_raw), total(opp_raw)) if opp_raw else None
+            me_side = _side(names.get(me_raw.get("teamId"), ""), "", starters_of(me_raw), total(me_raw), records.get(me_raw.get("teamId"))) if me_raw else None
+            opp_side = _side(names.get(opp_raw.get("teamId"), ""), "", starters_of(opp_raw), total(opp_raw), records.get(opp_raw.get("teamId"))) if opp_raw else None
         board = [{"a": {"name": names.get((m.get("home") or {}).get("teamId"), "?"), "points": total(m.get("home") or {})},
                   "b": {"name": names.get((m.get("away") or {}).get("teamId"), "?"), "points": total(m.get("away") or {})}}
                  for m in sched if m.get("home") and m.get("away")]
@@ -574,6 +608,7 @@ def build_live(uid: str, leagues: list[dict], season: int = 2026) -> dict:
         prefs = set(_cache_get(conn, median_pref_key(uid), 10**9) or [])
         for r in results:
             key = f"{r['platform']}:{r['league_id']}"
+            r["win_prob"] = win_prob(r.get("me"), r.get("opp"))
             r["median_on"] = key in prefs or bool(r.get("median_auto"))
             r["median"] = median_block(r.pop("_all_sides", []), r.get("me")) if r["median_on"] else None
         status = fetch_game_status(conn)

@@ -400,3 +400,15 @@ def test_sleeper_week_starters_prefer_the_matchup_entry():
         def get_matchups(self, *a, **k):
             raise RuntimeError("sleeper down")
     assert sleeper_week_starters(Down(), "L", 3, roster) == ["1", "3"]
+
+
+def test_live_win_prob_matches_sleepers_shape():
+    from app.live import win_prob
+    side = lambda pts, left: {"points": pts, "proj_remaining": left}
+    assert win_prob(side(39.4, 35.7), side(102.3, 11.9)) <= 6          # Sleeper showed 1% (we say 4)
+    assert win_prob(side(148.2, 43.7), side(91.5, 35.4)) >= 96         # Sleeper showed 98%
+    assert 20 <= win_prob(side(60.7, 79.2), side(93.4, 71.0)) <= 32    # Sleeper showed 29%
+    assert win_prob(side(100.0, 0), side(90.0, 0)) == 100              # decided: nobody left
+    assert win_prob(side(90.0, 0), side(100.0, 0)) == 0
+    assert win_prob(side(100.0, 0), side(90.0, 5)) <= 99               # opp still has a player
+    assert win_prob(None, side(1, 1)) is None
