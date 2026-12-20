@@ -25,6 +25,7 @@ import requests
 
 from app.db import get_connection
 from app.lineup import LIVE_ROSTER_TTL, SLOT_ORDER, current_nfl_week
+from app.playoffs import status_for as playoff_status
 from app.redraft import (
 
     ESPN_POS,
@@ -601,12 +602,22 @@ def build_live(uid: str, leagues: list[dict], season: int = 2026) -> dict:
             return {"platform": lg["platform"], "league_id": lg["league_id"], "league": lg.get("name"),
                     "week": week, "me": None, "opp": None, "scoreboard": [], "error": str(e)}
 
+    def with_status(lg: dict) -> dict | None:
+        r = one(lg)
+        if r is not None:
+            r["playoffs"] = playoff_status(uid, lg, season, week)
+        return r
+
     with ThreadPoolExecutor(max_workers=6) as ex:
-        results = [r for r in ex.map(one, leagues) if r and (r.get("me") or r.get("error"))]
+        everything = [r for r in ex.map(with_status, leagues) if r and (r.get("me") or r.get("error"))]
+    # Leagues where the title is gone still come back (the page files them
+    # under "out"), but they don't feed the cross-league exposure or the feed.
+    results = [r for r in everything if (r.get("playoffs") or {}).get("alive", True)]
+    out_results = [r for r in everything if not (r.get("playoffs") or {}).get("alive", True)]
     conn = get_connection()
     try:
         prefs = set(_cache_get(conn, median_pref_key(uid), 10**9) or [])
-        for r in results:
+        for r in everything:
             key = f"{r['platform']}:{r['league_id']}"
             r["win_prob"] = win_prob(r.get("me"), r.get("opp"))
             r["median_on"] = key in prefs or bool(r.get("median_auto"))
@@ -632,7 +643,7 @@ def build_live(uid: str, leagues: list[dict], season: int = 2026) -> dict:
     return {
         "week": week,
         "games": [{"state": k, "count": v} for k, v in counts.items()],
-        "matchups": results,
+        "matchups": results + out_results,
         **extras,
         "updated": datetime.now(timezone.utc).isoformat(),
     }

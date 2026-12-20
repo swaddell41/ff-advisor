@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { OUT_TAG, splitByPlayoffs, type PlayoffStatus } from '@/lib/playoffs'
 import { Link } from 'react-router-dom'
 import { cn, errMsg } from '@/lib/utils'
 
@@ -20,6 +21,7 @@ interface Matchup {
   scoreboard: { a: { name: string; points: number }; b: { name: string; points: number } }[]
   median_on?: boolean
   median_auto?: boolean
+  playoffs?: PlayoffStatus
   median?: { now: number; proj: number; mine_now: number; mine_proj: number; margin_now: number; margin_proj: number; teams_left: number; teams: number; verdict: 'won' | 'lost' | 'tied' | 'likely win' | 'likely loss' | 'close' } | null
   error?: string
 }
@@ -141,6 +143,7 @@ export default function Live() {
   const [data, setData] = useState<LiveData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<string | null>(null)
+  const [showOut, setShowOut] = useState(false)
   const timer = useRef<number | null>(null)
 
   const load = async () => {
@@ -170,6 +173,9 @@ export default function Live() {
   }, [])
 
   const live = data?.games.find((g) => g.state === 'in')?.count || 0
+  // Out of the title race (consolation doesn't count): kept off the feed and
+  // tallies server-side; listed in a collapsed strip at the bottom here.
+  const [aliveMatchups, outMatchups] = useMemo(() => splitByPlayoffs(data?.matchups || [], (m) => m.playoffs), [data])
   const byKey = useMemo(() => new Map((data?.matchups || []).map((m) => [`${m.platform}:${m.league_id}`, m])), [data])
   const feed = data?.feed || []
   // Verdicts and rooting analysis change only when data does — not per render.
@@ -189,7 +195,7 @@ export default function Live() {
   const bursts = feed.filter((f) => f.kind === 'score').length
   const tally = { won: 0, lost: 0, likelyWin: 0, likelyLoss: 0 }
   const medianTally = { won: 0, lost: 0, likelyWin: 0, likelyLoss: 0 }
-  for (const m of data?.matchups || []) {
+  for (const m of aliveMatchups) {
     const v = m.median?.verdict
     if (v === 'won') medianTally.won++; else if (v === 'lost') medianTally.lost++
     else if (v === 'likely win') medianTally.likelyWin++; else if (v === 'likely loss') medianTally.likelyLoss++
@@ -527,9 +533,9 @@ export default function Live() {
 
       {error && <div className="text-sm text-red-400">{error}</div>}
 
-      {data && data.matchups.some((m) => m.me && m.opp) && (
+      {aliveMatchups.some((m) => m.me && m.opp) && (
         <div className="rounded-lg border border-border divide-y divide-border">
-          {data.matchups.filter((m) => m.me && m.opp).map((m) => {
+          {aliveMatchups.filter((m) => m.me && m.opp).map((m) => {
             const me = m.me!, opp = m.opp!
             const p = m.win_prob ?? 50
             const decided = me.proj_remaining === 0 && opp.proj_remaining === 0 && me.yet_to_play + me.in_play + opp.yet_to_play + opp.in_play === 0
@@ -563,6 +569,29 @@ export default function Live() {
       )}
 
       {sections.map((sec, i) => renderSection(sec, i))}
+
+      {outMatchups.length > 0 && (
+        <section className="pt-5 border-t border-border space-y-2">
+          <button onClick={() => setShowOut((v) => !v)} className="w-full flex items-baseline gap-3 text-left">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Out of the title race · {outMatchups.length}</h2>
+            <span className="text-xs text-muted-foreground">not in the feed, tallies or conflicts</span>
+            <span className="ml-auto text-xs text-muted-foreground underline underline-offset-2">{showOut ? 'hide' : 'show'}</span>
+          </button>
+          {showOut && (
+            <div className="rounded-lg border border-border divide-y divide-border opacity-60">
+              {outMatchups.map((m) => (
+                <div key={`${m.platform}:${m.league_id}`} className="px-3 py-2 flex items-center justify-between gap-3 text-xs">
+                  <span className="truncate"><span className="text-foreground font-medium">{m.league}</span> · {m.platform}</span>
+                  <span className="flex items-center gap-2 shrink-0 tabular-nums">
+                    {m.me && <span>{m.me.points.toFixed(1)}{m.opp ? ` – ${m.opp.points.toFixed(1)}` : ''}</span>}
+                    <span className={cn('rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider', OUT_TAG)}>{m.playoffs?.label}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {data && data.matchups.length === 0 && (
         <div className="text-sm text-muted-foreground">No in-season leagues yet — load one from <Link to="/lineup" className="underline underline-offset-2">Start/Sit</Link>.</div>

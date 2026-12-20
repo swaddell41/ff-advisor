@@ -9,6 +9,7 @@ from app.home import build_home
 from pydantic import BaseModel
 
 from app.live import build_live, median_pref_key
+from app.playoffs import status_map
 from app.redraft import _cache_get, _cache_set
 
 router = APIRouter()
@@ -34,6 +35,18 @@ def live(season: int = 2026):
     finally:
         conn.close()
     return build_live(uid, leagues, season)
+
+
+@router.get("/api/me/playoffs")
+def playoffs(season: int = 2026):
+    """{"<platform>:<league_id>": {phase, alive, label}} for every saved league."""
+    uid = _require_user_id()
+    conn = get_connection()
+    try:
+        leagues = list_saved_leagues(conn, uid)
+    finally:
+        conn.close()
+    return status_map(uid, leagues, season)
 
 
 class MedianPref(BaseModel):

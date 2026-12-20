@@ -18,6 +18,8 @@ import Season from '@/pages/Season'
 import Home from '@/pages/Home'
 import Live from '@/pages/Live'
 
+const SIGNED_IN_KEY = 'ffa-signed-in'
+
 function NavLink({ to, children }: { to: string; children: React.ReactNode }) {
   const { pathname } = useLocation()
   const active = pathname === to || (to !== '/' && pathname.startsWith(to))
@@ -94,7 +96,7 @@ function SessionBadge() {
     <span className="text-xs text-muted-foreground">
       {name}{' '}
       <button
-        onClick={() => api.logout().then(() => window.location.reload())}
+        onClick={() => api.logout().then(() => { localStorage.removeItem(SIGNED_IN_KEY); window.location.reload() })}
         className="underline underline-offset-2 hover:text-foreground"
       >
         sign out
@@ -105,12 +107,25 @@ function SessionBadge() {
 
 export default function App() {
   // Gate: /api/me succeeds for a session user OR the local .env fallback.
-  const [gate, setGate] = useState<'loading' | 'in' | 'out'>('loading')
+  // A device that was signed in last time renders the app straight away and
+  // checks in the background (pages start their own fetches in parallel
+  // instead of waiting a cold-start round trip on a blank screen); a first
+  // visit still waits for the answer.
+  const [gate, setGate] = useState<'loading' | 'in' | 'out'>(() =>
+    localStorage.getItem(SIGNED_IN_KEY) ? 'in' : 'loading')
   useEffect(() => {
-    api.getMe().then(() => setGate('in')).catch(() => setGate('out'))
+    api.getMe()
+      .then(() => { localStorage.setItem(SIGNED_IN_KEY, '1'); setGate('in') })
+      .catch(() => { localStorage.removeItem(SIGNED_IN_KEY); setGate('out') })
   }, [])
 
-  if (gate === 'loading') return null
+  if (gate === 'loading') {
+    return (
+      <div className="min-h-screen bg-background text-muted-foreground flex items-center justify-center text-sm tracking-wide">
+        Dynasty Advisor
+      </div>
+    )
+  }
   if (gate === 'out') {
     return (
       <div className="min-h-screen bg-background text-foreground">
