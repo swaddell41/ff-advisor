@@ -20,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from app.db import get_connection
 from app.lineup import LIVE_ROSTER_TTL, current_nfl_week, lineup_espn, lineup_sleeper
 from app.season import season_espn, season_sleeper, summary as season_summary
+from app.playoffs import status_for as playoff_status
 from app.waivers import waivers_espn, waivers_sleeper
 
 logger = logging.getLogger(__name__)
@@ -210,21 +211,26 @@ def build_home(uid: str, leagues: list[dict], season: int = 2026) -> dict:
     def one(lg: dict) -> dict:
         try:
             if lg["platform"] == "espn":
-                return _espn_card(lg, week, season)
-            return _sleeper_card(get_connection, uid, lg, week, season)
+                card = _espn_card(lg, week, season)
+            else:
+                card = _sleeper_card(get_connection, uid, lg, week, season)
         except Exception as e:
-            return {**lg, "type": "dynasty" if lg.get("dynasty") else "redraft", "error": str(e)}
+            card = {**lg, "type": "dynasty" if lg.get("dynasty") else "redraft", "error": str(e)}
+        card["playoffs"] = playoff_status(uid, lg, season, week)
+        return card
 
     with ThreadPoolExecutor(max_workers=6) as ex:
         cards = list(ex.map(one, leagues))
     order = {"dynasty": 1, "keeper": 0, "redraft": 0}
     cards.sort(key=lambda c: (order.get(c.get("type"), 0), -((c.get("lineup") or {}).get("delta") or 0)))
+    # Out of title contention → nothing here needs attention this week.
+    live = [c for c in cards if (c.get("playoffs") or {}).get("alive", True)]
     return {
         "week": week,
         "leagues": cards,
         "attention": {
-            "lineups": sum(1 for c in cards if ((c.get("lineup") or {}).get("delta") or 0) > 0.5),
-            "waivers": sum(1 for c in cards if (c.get("waivers") or {}).get("top")),
+            "lineups": sum(1 for c in live if ((c.get("lineup") or {}).get("delta") or 0) > 0.5),
+            "waivers": sum(1 for c in live if (c.get("waivers") or {}).get("top")),
             "trades": sum(1 for c in cards if (c.get("trade") or {}).get("action") in ("buy", "sell", "reassess")),
         },
     }

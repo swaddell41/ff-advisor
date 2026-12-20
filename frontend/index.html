@@ -21,12 +21,19 @@
       });
       window.addEventListener('load', function () { setTimeout(function () { sessionStorage.removeItem('ffa-reloaded'); }, 15000); });
     </script>
+    <style>
+      /* Paint the app's graphite before the CSS bundle and the sign-in check
+         land, so a reload never flashes white or sits on an empty screen. */
+      html, body { margin: 0; background: oklch(0.14 0.008 70); color: oklch(0.92 0.008 80); color-scheme: dark; }
+      .boot { min-height: 100vh; display: flex; align-items: center; justify-content: center;
+              font: 500 14px/1 system-ui, sans-serif; letter-spacing: 0.04em; color: oklch(0.62 0.02 70); }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot">Dynasty Advisor</div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

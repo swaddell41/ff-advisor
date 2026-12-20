@@ -1,6 +1,7 @@
 import { SavedLeagueChips } from '@/components/SavedLeagues'
 import { SEASON, useLeagueSelection } from '@/lib/useLeagueSelection'
 import { cn } from '@/lib/utils'
+import { isOut, splitByPlayoffs, usePlayoffStatus } from '@/lib/playoffs'
 
 /**
  * Start/Sit: current lineup vs this week's optimal, priced by ESPN weekly
@@ -35,6 +36,11 @@ export default function StartSit() {
       url: (pf, id, tid) => `/api/lineup?platform=${pf}&league_id=${encodeURIComponent(id)}&season=${SEASON}${pf === 'espn' ? `&team_id=${tid}` : ''}`,
       leagueName: (d) => d.league,
     })
+
+  // Leagues where the title is gone (consolation doesn't count) sit apart.
+  const playoffOf = usePlayoffStatus()
+  const [aliveLeagues, outLeagues] = splitByPlayoffs(leagues, (l) => playoffOf(l.platform, l.league_id))
+  const current = leagueId ? playoffOf(platform, leagueId) : undefined
 
   const inj = (r: Row) =>
     r.injury && r.injury !== 'ACTIVE' ? (
@@ -85,11 +91,30 @@ export default function StartSit() {
       </div>
 
       <SavedLeagueChips
-        leagues={leagues}
+        leagues={aliveLeagues}
         active={{ platform, league_id: leagueId }}
         onPick={pickSavedLeague}
         onRemove={remove}
       />
+      {outLeagues.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 opacity-60">
+          <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Out of the title race</span>
+          <SavedLeagueChips
+            leagues={outLeagues}
+            active={{ platform, league_id: leagueId }}
+            onPick={pickSavedLeague}
+            onRemove={remove}
+          />
+        </div>
+      )}
+      {data && isOut(current) && (
+        <div className="rounded-md border border-border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+          {current!.label} in this league — nothing left to win, so this lineup doesn't matter.
+          {aliveLeagues.length > 0 && <> Still alive: {aliveLeagues.map((l, i) => (
+            <span key={`${l.platform}:${l.league_id}`}>{i > 0 && ', '}<button onClick={() => pickSavedLeague(l)} className="underline underline-offset-2 hover:text-foreground">{l.name || l.league_id}</button></span>
+          ))}.</>}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex rounded-md border border-border overflow-hidden">
