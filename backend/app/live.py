@@ -26,6 +26,7 @@ import requests
 from app.db import get_connection
 from app.lineup import LIVE_ROSTER_TTL, SLOT_ORDER, current_nfl_week
 from app.playoffs import status_for as playoff_status
+from app.plays import espn_scoring, feed_items, recent_plays, sleeper_scoring
 from app.redraft import (
 
     ESPN_POS,
@@ -48,7 +49,7 @@ MATCHUP_TTL = 20
 
 def fetch_game_status(conn) -> dict[str, dict]:
     """team abbrev -> {state: pre|in|post, detail, opp} from ESPN's scoreboard."""
-    key = "scoreboard://status/v4"
+    key = "scoreboard://status/v5"
     cached = _cache_get(conn, key, STATUS_TTL)
     if cached is not None:
         return cached
@@ -88,80 +89,13 @@ def fetch_game_status(conn) -> dict[str, dict]:
                            "last_play": last_play,
                            "possession": bool(has_ball),
                            "red_zone": bool(has_ball and red_zone),
-                           "situation": sit.get("downDistanceText") or ""}
+                           "situation": sit.get("downDistanceText") or "",
+                           "event_id": str(ev.get("id") or ""), "team_id": cid, "kickoff": ev.get("date")}
         if out:
             _cache_set(conn, key, out)
     except Exception:
         logger.warning("soft failure", exc_info=True)
     return out
-
-
-STAT_KEYS = ("pass_yd", "pass_td", "pass_int", "rush_yd", "rush_td", "rec", "rec_yd", "rec_td",
-             "fum_lost", "pass_2pt", "rush_2pt", "rec_2pt", "fgm", "xpm", "def_td", "sack", "int", "fum_rec")
-_STATS_MEMO: dict[str, tuple[float, dict]] = {}
-
-
-def fetch_live_stats(season: int, week: int) -> dict[str, dict]:
-    """sleeper player_id -> live stat line (STAT_KEYS only). In-process memo,
-    25s — never written to the database (it's a per-poll feed)."""
-    import time as _t
-    key = f"{season}/{week}"
-    memo = _STATS_MEMO.get(key)
-    if memo and _t.time() - memo[0] <= 25:
-        return memo[1]
-    out: dict[str, dict] = {}
-    try:
-        resp = requests.get(
-            f"https://api.sleeper.app/stats/nfl/{season}/{week}?season_type=regular"
-            "&position[]=QB&position[]=RB&position[]=WR&position[]=TE&position[]=K&position[]=DEF",
-            timeout=15,
-        )
-        resp.raise_for_status()
-        for row in resp.json() or []:
-            st = row.get("stats") or {}
-            out[str(row.get("player_id"))] = {k: float(st[k]) for k in STAT_KEYS if st.get(k)}
-        _STATS_MEMO[key] = (_t.time(), out)
-    except Exception:
-        logger.warning("soft failure", exc_info=True)
-    return out
-
-
-def describe_delta(prev: dict | None, cur: dict | None) -> str:
-    """'TD catch · +23 rec yds · +2 rec' from two stat lines."""
-    if cur is None:
-        return ""
-    prev = prev or {}
-    d = {k: cur.get(k, 0.0) - prev.get(k, 0.0) for k in STAT_KEYS}
-    parts: list[str] = []
-    n = lambda x: int(round(x))
-    if d["rec_td"] > 0: parts.append(f"{n(d['rec_td'])} TD catch" + ("es" if d["rec_td"] > 1 else ""))
-    if d["rush_td"] > 0: parts.append(f"{n(d['rush_td'])} rush TD" + ("s" if d["rush_td"] > 1 else ""))
-    if d["pass_td"] > 0: parts.append(f"{n(d['pass_td'])} pass TD" + ("s" if d["pass_td"] > 1 else ""))
-    if d["def_td"] > 0: parts.append("defensive TD")
-    for k in ("pass_2pt", "rush_2pt", "rec_2pt"):
-        if d[k] > 0: parts.append("2-pt conversion"); break
-    if d["fgm"] > 0: parts.append(f"{n(d['fgm'])} FG" + ("s" if d["fgm"] > 1 else ""))
-    if d["xpm"] > 0: parts.append(f"{n(d['xpm'])} XP")
-    for k, label in (("rec_yd", "rec yds"), ("rush_yd", "rush yds"), ("pass_yd", "pass yds")):
-        if abs(d[k]) >= 1: parts.append(f"{'+' if d[k] > 0 else ''}{n(d[k])} {label}")
-    if d["rec"] > 0: parts.append(f"+{n(d['rec'])} rec")
-    if d["sack"] > 0: parts.append(f"{n(d['sack'])} sack" + ("s" if d["sack"] > 1 else ""))
-    if d["int"] > 0: parts.append(f"{n(d['int'])} INT")
-    if d["fum_rec"] > 0: parts.append("fumble recovery")
-    if d["fum_lost"] > 0: parts.append("fumble lost")
-    if d["pass_int"] > 0: parts.append("INT thrown")
-    return " · ".join(parts)
-
-
-def match_last_play(status: dict, team: str, name: str) -> str | None:
-    """ESPN's last play for the player's game, if it names the player."""
-    g = status.get(team) or {}
-    lp = g.get("last_play")
-    if not lp or not lp.get("text"):
-        return None
-    last = name.split()[-1].lower().rstrip(".")
-    hay = (lp["text"] + " " + " ".join(lp.get("athletes") or [])).lower()
-    return lp["text"] if last and last in hay else None
 
 
 def frac_remaining(state: str, period: int, clock: str, detail: str = "") -> float:
@@ -292,7 +226,7 @@ def live_sleeper(league_id: str, week: int, user_id: str, season: int = 2026) ->
                 pos = meta.get("position") or (v or {}).get("pos") or "?"
                 name = (v or {}).get("name") or f"{meta.get('first_name', '')} {meta.get('last_name', '')}".strip() or str(sid)
                 rows.append({
-                    "sid": str(sid),
+                    "sid": str(sid), "eid": eid,
                     "name": name, "pos": "DST" if pos == "DEF" else pos,
                     "slot": slots[i] if i < len(slots) else "?",
                     "team": team,
@@ -322,6 +256,7 @@ def live_sleeper(league_id: str, week: int, user_id: str, season: int = 2026) ->
         all_sides = [_side(*team_name(m["roster_id"]), starters_of(m), m.get("points")) for m in matchups]
         return {"platform": "sleeper", "league_id": league_id, "league": league.get("name"),
                 "week": week, "me": me_side, "opp": opp_side, "scoreboard": board,
+                "scoring": sleeper_scoring(league.get("scoring_settings")),
                 "median_auto": int((league.get("settings") or {}).get("league_average_match") or 0) == 1,
                 "_all_sides": all_sides}
     finally:
@@ -337,7 +272,7 @@ def live_espn(league_id: str, week: int, team_id: int, season: int = 2026, name:
         status = fetch_game_status(conn)
         rev = _espn_to_sleeper(conn)
         url = (f"{LM_API}/seasons/{season}/segments/0/leagues/{league_id}"
-               f"?view=mMatchupScore&view=mBoxscore&view=mTeam&scoringPeriodId={week}")
+               f"?view=mMatchupScore&view=mBoxscore&view=mTeam&view=mSettings&scoringPeriodId={week}")
         resp = requests.get(url, cookies=_espn_cookies(), timeout=20)
         resp.raise_for_status()
         data = resp.json()
@@ -364,7 +299,7 @@ def live_espn(league_id: str, week: int, team_id: int, season: int = 2026, name:
                 v = values.get(eid)
                 team = PRO_TEAM.get(p.get("proTeamId"), (v or {}).get("team") or "")
                 rows.append({
-                    "sid": rev.get(eid),
+                    "sid": rev.get(eid), "eid": eid,
                     "name": p.get("fullName") or eid,
                     "pos": (v or {}).get("pos") or ESPN_POS.get(p.get("defaultPositionId"), "?"),
                     "slot": "DEF" if slot == "DEF" else slot,
@@ -394,6 +329,7 @@ def live_espn(league_id: str, week: int, team_id: int, season: int = 2026, name:
                     all_sides.append(_side(names.get(raw.get("teamId"), ""), "", starters_of(raw), total(raw)))
         return {"platform": "espn", "league_id": league_id, "league": name or (data.get("settings") or {}).get("name") or "ESPN League",
                 "week": week, "me": me_side, "opp": opp_side, "scoreboard": board,
+                "scoring": espn_scoring(data.get("settings")),
                 "median_auto": False, "_all_sides": all_sides}
     finally:
         conn.close()
@@ -452,15 +388,6 @@ def aggregate(results: list[dict], status: dict) -> dict:
     }
 
 
-EVENT_TTL = 20 * 60        # a scoring burst stays in the feed this long, fading
-EVENT_MIN_DELTA = 2.0      # points jump between polls that counts as "something happened"
-
-
-def _load_events(conn, uid: str) -> tuple[dict, list, dict]:
-    state = _cache_get(conn, f"live://state/{uid}", EVENT_TTL) or {}
-    return state.get("snap") or {}, state.get("events") or [], state.get("stats") or {}
-
-
 def median_pref_key(uid: str) -> str:
     return f"pref://median/{uid}"
 
@@ -498,35 +425,13 @@ def median_block(sides: list[dict], mine: dict | None) -> dict | None:
     }
 
 
-def build_feed(results: list[dict], status: dict, extras: dict, prev: dict, events: list, now: float,
-               prev_stats: dict | None = None, live_stats: dict | None = None) -> tuple[list[dict], dict, list, dict]:
+def build_feed(results: list[dict], status: dict, extras: dict, plays: list[dict], now: float) -> list[dict]:
     """
     Rank everything on the page by how much it matters RIGHT NOW.
-    Returns (feed items sorted by score desc, new points snapshot, event log).
+    `plays` are feed items from app.plays.feed_items: real plays from the
+    last 20 minutes, already matched to starters and priced per league.
     """
     feed: list[dict] = []
-
-    # Who is mine / against me, per player key, for labeling events.
-    mine_in: dict[str, list[str]] = {}
-    opp_in: dict[str, list[str]] = {}
-    snapshot: dict[str, float] = {}
-    stats_now: dict[str, dict] = {}
-    prev_stats = prev_stats or {}
-    live_stats = live_stats or {}
-    # Points are snapshotted per league ("lg|<platform>:<league_id>|<name>|<pos>"):
-    # leagues score differently, so a per-player max would jump whenever
-    # the set of leagues changes and invent "plays" from finished games.
-    for m in results:
-        lg = m.get("league") or ""
-        lkey = f"{m.get('platform')}:{m.get('league_id')}"
-        for side, book in ((m.get("me"), mine_in), (m.get("opp"), opp_in)):
-            for st in (side or {}).get("starters") or []:
-                k = f"{st['name']}|{st['pos']}"
-                book.setdefault(k, []).append(lg)
-                snapshot[f"lg|{lkey}|{k}"] = float(st["points"])
-                snapshot.setdefault(f"meta|{k}", {"name": st["name"], "pos": st["pos"], "team": st["team"], "game": st["game"]})  # type: ignore[arg-type]
-                if st.get("sid") and st["sid"] in live_stats:
-                    stats_now[k] = live_stats[st["sid"]]
 
     # 1. Red zone — top of the page whenever it's live.
     rz = extras.get("red_zone") or {}
@@ -534,41 +439,9 @@ def build_feed(results: list[dict], status: dict, extras: dict, prev: dict, even
         feed.append({"kind": "redzone", "score": 100 + 3 * (len(rz.get("mine") or []) + len(rz.get("opp") or [])),
                      "mine": rz.get("mine") or [], "opp": rz.get("opp") or []})
 
-    # 2. Scoring bursts since the last poll (kept ~20 min, fading).
-    new_events = []
-    deltas: dict[str, list[float]] = {}
-    now_pts: dict[str, float] = {}
-    for sk, pts in snapshot.items():
-        if not sk.startswith("lg|"):
-            continue
-        k = sk.split("|", 2)[2]
-        now_pts[k] = max(now_pts.get(k, 0.0), float(pts))
-        before = prev.get(sk) if prev else None
-        if isinstance(before, (int, float)):
-            deltas.setdefault(k, []).append(float(pts) - float(before))
-    if prev:
-        for k, ds in deltas.items():
-            # Same league, same scoring: the biggest swing is the play.
-            delta = round(max(ds, key=abs), 1)
-            if abs(delta) >= EVENT_MIN_DELTA:
-                meta = snapshot.get(f"meta|{k}") or {}
-                pts = now_pts[k]
-                # A game that was already final last poll has no new plays —
-                # a change there is a stat correction, not "just happened".
-                prev_game = (prev.get(f"meta|{k}") or {}).get("game") or {}
-                if (meta.get("game") or {}).get("state") == "post" and prev_game.get("state") == "post":
-                    continue
-                # Only describe when we hold the player's stat line from the
-                # previous poll — otherwise the "diff" would be his whole game.
-                why = describe_delta(prev_stats[k], stats_now[k]) if (k in stats_now and k in prev_stats) else ""
-                play = match_last_play(status, meta.get("team") or "", meta.get("name") or "")
-                new_events.append({"key": k, "name": meta.get("name"), "pos": meta.get("pos"), "team": meta.get("team"),
-                                   "delta": delta, "points": pts, "game": meta.get("game"),
-                                   "why": why, "play": play,
-                                   "mine": mine_in.get(k, []), "opp": opp_in.get(k, []), "ts": now})
-    events = [e for e in events if now - e.get("ts", 0) < EVENT_TTL] + new_events
-    for e in events:
-        age_min = (now - e.get("ts", now)) / 60
+    # 2. Plays from the last 20 minutes, newest and biggest first, fading.
+    for e in plays:
+        age_min = max(0.0, (now - e["ts"]) / 60)
         feed.append({"kind": "score", "score": 82 + min(abs(e["delta"]), 15) - age_min * 3, **e})
 
     # 3. Matchups — close + live floats up, decided/dormant sinks.
@@ -600,7 +473,7 @@ def build_feed(results: list[dict], status: dict, extras: dict, prev: dict, even
         feed.append({"kind": "top", "score": 15})
 
     feed.sort(key=lambda x: -x["score"])
-    return feed, snapshot, events, stats_now
+    return feed
 
 
 def build_live(uid: str, leagues: list[dict], season: int = 2026) -> dict:
@@ -640,11 +513,12 @@ def build_live(uid: str, leagues: list[dict], season: int = 2026) -> dict:
             r["median"] = median_block(r.pop("_all_sides", []), r.get("me")) if r["median_on"] else None
         status = fetch_game_status(conn)
         extras = aggregate(results, status)
-        prev, events, prev_stats = _load_events(conn, uid)
         now = datetime.now(timezone.utc).timestamp()
-        live_stats = fetch_live_stats(season, week)
-        feed, snapshot, events, stats_now = build_feed(results, status, extras, prev, events, now, prev_stats, live_stats)
-        _cache_set(conn, f"live://state/{uid}", {"snap": snapshot, "events": events, "stats": stats_now})
+        teams_needed = {st.get("team") for r in results for side in (r.get("me"), r.get("opp"))
+                        for st in (side or {}).get("starters") or [] if st.get("team")}
+        team_ids = {ab: str(g.get("team_id") or "") for ab, g in status.items()}
+        plays = recent_plays(status, teams_needed, now)
+        feed = build_feed(results, status, extras, feed_items(plays, results, team_ids, now), now)
     finally:
         conn.close()
     extras["feed"] = feed

@@ -1,0 +1,775 @@
+{
+ "incomplete": {
+  "id": "40187313462",
+  "text": "S.Rattler pass incomplete deep middle to J.Tyson.",
+  "type": {
+   "id": "3",
+   "text": "Pass Incompletion"
+  },
+  "wallclock": "2026-12-20T18:03:40Z",
+  "scoringPlay": false,
+  "scoreValue": 0,
+  "statYardage": 0,
+  "clock": {
+   "value": 894.0,
+   "displayValue": "14:54"
+  },
+  "period": {
+   "number": 1
+  },
+  "start": {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/18?lang=en&region=us"
+   }
+  },
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/18?lang=en&region=us"
+  },
+  "participants": [
+   {
+    "type": "passer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4426339?lang=en&region=us"
+    }
+   },
+   {
+    "type": "receiver",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4880281?lang=en&region=us"
+    }
+   },
+   {
+    "type": "receiver",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4880281?lang=en&region=us"
+    }
+   }
+  ],
+  "_event": "401873134"
+ },
+ "rush_td_2pt_fail": {
+  "id": "4018731342860",
+  "text": "W.Sherman reported in as eligible.  A.Estime right tackle for 46 yards, TOUCHDOWN. TWO-POINT CONVERSION ATTEMPT. A.Kamara rushes up the middle. ATTEMPT FAILS.",
+  "type": {
+   "id": "68",
+   "text": "Rushing Touchdown",
+   "abbreviation": "TD"
+  },
+  "wallclock": "2026-12-20T20:05:25Z",
+  "scoringPlay": true,
+  "scoreValue": 6,
+  "statYardage": 46,
+  "clock": {
+   "value": 240.0,
+   "displayValue": "4:00"
+  },
+  "period": {
+   "number": 3
+  },
+  "start": {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/18?lang=en&region=us"
+   }
+  },
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/18?lang=en&region=us"
+  },
+  "participants": [
+   {
+    "type": "rusher",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4569682?lang=en&region=us"
+    }
+   },
+   {
+    "type": "scorer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4569682?lang=en&region=us"
+    }
+   },
+   {
+    "type": "patScorer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3054850?lang=en&region=us"
+    }
+   }
+  ],
+  "_event": "401873134"
+ },
+ "reception": {
+  "id": "40187313356",
+  "text": "J.Love pass short middle to J.Smith to GB 40 for 5 yards (J.Rodriguez).",
+  "type": {
+   "id": "24",
+   "text": "Pass Reception",
+   "abbreviation": "REC"
+  },
+  "wallclock": "2026-12-20T18:04:02Z",
+  "scoringPlay": false,
+  "scoreValue": 0,
+  "statYardage": 5,
+  "clock": {
+   "value": 900.0,
+   "displayValue": "15:00"
+  },
+  "period": {
+   "number": 1
+  },
+  "start": {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+   }
+  },
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+  },
+  "participants": [
+   {
+    "type": "passer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4036378?lang=en&region=us"
+    }
+   },
+   {
+    "type": "receiver",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3054212?lang=en&region=us"
+    }
+   },
+   {
+    "type": "tackler",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4566094?lang=en&region=us"
+    }
+   }
+  ],
+  "_event": "401873133"
+ },
+ "pass_td": {
+  "id": "4018731331204",
+  "text": "(No Huddle) M.Willis pass deep left to K.Coleman for 38 yards, TOUCHDOWN. D.Carlson extra point is GOOD, Center-T.Addington, Holder-J.Browning.",
+  "type": {
+   "id": "67",
+   "text": "Passing Touchdown",
+   "abbreviation": "TD"
+  },
+  "wallclock": "2026-12-20T18:50:17Z",
+  "scoringPlay": true,
+  "scoreValue": 6,
+  "statYardage": 38,
+  "clock": {
+   "value": 564.0,
+   "displayValue": "9:24"
+  },
+  "period": {
+   "number": 2
+  },
+  "start": {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+   }
+  },
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/15?lang=en&region=us"
+  },
+  "participants": [
+   {
+    "type": "passer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4242512?lang=en&region=us"
+    }
+   },
+   {
+    "type": "receiver",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4685307?lang=en&region=us"
+    }
+   },
+   {
+    "type": "scorer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4685307?lang=en&region=us"
+    }
+   },
+   {
+    "type": "kicker",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3051909?lang=en&region=us"
+    }
+   },
+   {
+    "type": "patScorer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3051909?lang=en&region=us"
+    }
+   }
+  ],
+  "_event": "401873133"
+ },
+ "pass_td_2pt_pass": {
+  "id": "4018731244277",
+  "text": "(Shotgun) J.Herbert pass short middle to D.Davis for 14 yards, TOUCHDOWN. TWO-POINT CONVERSION ATTEMPT. J.Herbert pass to D.Njoku is complete. ATTEMPT SUCCEEDS.",
+  "type": {
+   "id": "67",
+   "text": "Passing Touchdown",
+   "abbreviation": "TD"
+  },
+  "wallclock": "2026-12-18T04:13:58Z",
+  "scoringPlay": true,
+  "scoreValue": 6,
+  "statYardage": 14,
+  "clock": {
+   "value": 108.0,
+   "displayValue": "1:48"
+  },
+  "period": {
+   "number": 4
+  },
+  "start": {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/24?lang=en&region=us"
+   }
+  },
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/24?lang=en&region=us"
+  },
+  "participants": [
+   {
+    "type": "passer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4038941?lang=en&region=us"
+    }
+   },
+   {
+    "type": "patPasser",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4038941?lang=en&region=us"
+    }
+   },
+   {
+    "type": "receiver",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4362477?lang=en&region=us"
+    }
+   },
+   {
+    "type": "scorer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4362477?lang=en&region=us"
+    }
+   },
+   {
+    "type": "patScorer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3123076?lang=en&region=us"
+    }
+   }
+  ],
+  "_event": "401873124"
+ },
+ "no_play": {
+  "id": "401873132111",
+  "text": "(Shotgun) C.Stroud pass short middle to N.Collins to JAX 35 for 27 yards (A.Johnson) [J.Davis]. PENALTY on HST-B.Smith, Illegal Use of Hands, 10 yards, enforced at HST 38 - No Play.",
+  "type": {
+   "id": "8",
+   "text": "Penalty",
+   "abbreviation": "PEN"
+  },
+  "wallclock": "2026-12-20T18:04:38Z",
+  "scoringPlay": false,
+  "scoreValue": 0,
+  "statYardage": 27,
+  "clock": {
+   "value": 806.0,
+   "displayValue": "13:26"
+  },
+  "period": {
+   "number": 1
+  },
+  "start": {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/34?lang=en&region=us"
+   }
+  },
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/34?lang=en&region=us"
+  },
+  "participants": [
+   {
+    "type": "passer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4432577?lang=en&region=us"
+    }
+   },
+   {
+    "type": "receiver",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4258173?lang=en&region=us"
+    }
+   },
+   {
+    "type": "tackler",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4429168?lang=en&region=us"
+    }
+   },
+   {
+    "type": "penalized",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3121595?lang=en&region=us"
+    }
+   }
+  ],
+  "_event": "401873132"
+ },
+ "taunt_rush": {
+  "id": "4018731321246",
+  "text": "B.Tuten right end pushed ob at HST 43 for 8 yards (R.Blankenship). PENALTY on JAX-B.Tuten, Taunting, 15 yards, enforced at HST 43.",
+  "type": {
+   "id": "5",
+   "text": "Rush",
+   "abbreviation": "RUSH"
+  },
+  "wallclock": "2026-12-20T18:58:04Z",
+  "scoringPlay": false,
+  "scoreValue": 0,
+  "statYardage": -22,
+  "clock": {
+   "value": 719.0,
+   "displayValue": "11:59"
+  },
+  "period": {
+   "number": 2
+  },
+  "start": {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/30?lang=en&region=us"
+   }
+  },
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/30?lang=en&region=us"
+  },
+  "participants": [
+   {
+    "type": "rusher",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4882093?lang=en&region=us"
+    }
+   },
+   {
+    "type": "penalized",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4882093?lang=en&region=us"
+    }
+   },
+   {
+    "type": "tackler",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4243956?lang=en&region=us"
+    }
+   }
+  ],
+  "_event": "401873132"
+ },
+ "sack_fumble": {
+  "id": "4018731321795",
+  "text": "(Shotgun) C.Stroud sacked at JAX 37 for -7 yards (J.Hines-Allen). FUMBLES (J.Hines-Allen) [J.Hines-Allen], RECOVERED by JAX-J.Hines-Allen at JAX 37. J.Hines-Allen to HST 31 for 32 yards (W.Marks).",
+  "type": {
+   "id": "80",
+   "text": "Sack Opp Fumble Recovery",
+   "abbreviation": "SFOP"
+  },
+  "wallclock": "2026-12-20T19:19:13Z",
+  "scoringPlay": false,
+  "scoreValue": 0,
+  "statYardage": 32,
+  "clock": {
+   "value": 374.0,
+   "displayValue": "6:14"
+  },
+  "period": {
+   "number": 2
+  },
+  "start": {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/34?lang=en&region=us"
+   }
+  },
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/30?lang=en&region=us"
+  },
+  "participants": [
+   {
+    "type": "forcedBy",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3915239?lang=en&region=us"
+    }
+   },
+   {
+    "type": "recoverer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3915239?lang=en&region=us"
+    }
+   },
+   {
+    "type": "sackedBy",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3915239?lang=en&region=us"
+    }
+   },
+   {
+    "type": "passer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4432577?lang=en&region=us"
+    }
+   },
+   {
+    "type": "fumbler",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4432577?lang=en&region=us"
+    }
+   },
+   {
+    "type": "tackler",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4429059?lang=en&region=us"
+    }
+   }
+  ],
+  "_event": "401873132"
+ },
+ "fumble_return_td": {
+  "id": "4018731272584",
+  "text": "(Shotgun) A.Dalton pass short right to Bi.Robinson to WAS 44 for 9 yards (A.Robertson) [K.Chaisson]. FUMBLES (A.Robertson), RECOVERED by WAS-S.Styles at WAS 43. S.Styles for 57 yards, TOUCHDOWN. D.Stevens extra point is GOOD, Center-T.Ott, Holder-T.Way.",
+  "type": {
+   "id": "39",
+   "text": "Fumble Return Touchdown",
+   "abbreviation": "TD"
+  },
+  "wallclock": "2026-12-20T19:56:36Z",
+  "scoringPlay": true,
+  "scoreValue": 6,
+  "statYardage": 57,
+  "clock": {
+   "value": 265.0,
+   "displayValue": "4:25"
+  },
+  "period": {
+   "number": 3
+  },
+  "start": {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/1?lang=en&region=us"
+   }
+  },
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/28?lang=en&region=us"
+  },
+  "participants": [
+   {
+    "type": "passer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/14012?lang=en&region=us"
+    }
+   },
+   {
+    "type": "receiver",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4430807?lang=en&region=us"
+    }
+   },
+   {
+    "type": "fumbler",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4430807?lang=en&region=us"
+    }
+   },
+   {
+    "type": "forcedBy",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4239694?lang=en&region=us"
+    }
+   },
+   {
+    "type": "tackler",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4239694?lang=en&region=us"
+    }
+   },
+   {
+    "type": "kicker",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/5081335?lang=en&region=us"
+    }
+   },
+   {
+    "type": "recoverer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/5081807?lang=en&region=us"
+    }
+   },
+   {
+    "type": "patScorer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/5081335?lang=en&region=us"
+    }
+   },
+   {
+    "type": "scorer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/5081807?lang=en&region=us"
+    }
+   },
+   {
+    "type": "other",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4242205?lang=en&region=us"
+    }
+   }
+  ],
+  "_event": "401873127"
+ },
+ "fumble_lost_rec": {
+  "id": "401873131406",
+  "text": "A.Richardson pass short middle to T.Warren to IND 36 for 7 yards (A.Hill; C.Gray). FUMBLES (A.Hill), RECOVERED by TEN-J.Franklin-Myers at IND 39.",
+  "type": {
+   "id": "29",
+   "text": "Fumble Recovery (Opponent)"
+  },
+  "wallclock": "2026-12-20T18:14:16Z",
+  "scoringPlay": false,
+  "scoreValue": 0,
+  "statYardage": 0,
+  "clock": {
+   "value": 625.0,
+   "displayValue": "10:25"
+  },
+  "period": {
+   "number": 1
+  },
+  "start": {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/11?lang=en&region=us"
+   }
+  },
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/10?lang=en&region=us"
+  },
+  "participants": [
+   {
+    "type": "passer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4429084?lang=en&region=us"
+    }
+   },
+   {
+    "type": "receiver",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4431459?lang=en&region=us"
+    }
+   },
+   {
+    "type": "fumbler",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4431459?lang=en&region=us"
+    }
+   },
+   {
+    "type": "assistedBy",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4429834?lang=en&region=us"
+    }
+   },
+   {
+    "type": "assistedBy",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4870805?lang=en&region=us"
+    }
+   },
+   {
+    "type": "forcedBy",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4870805?lang=en&region=us"
+    }
+   },
+   {
+    "type": "recoverer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3120464?lang=en&region=us"
+    }
+   }
+  ],
+  "_event": "401873131"
+ },
+ "fg": {
+  "id": "4018731311324",
+  "text": "J.Slye 33 yard field goal is GOOD, Center-M.Cox, Holder-T.Morstead.",
+  "type": {
+   "id": "59",
+   "text": "Field Goal Good",
+   "abbreviation": "FG"
+  },
+  "wallclock": "2026-12-20T18:56:10Z",
+  "scoringPlay": true,
+  "scoreValue": 3,
+  "statYardage": 33,
+  "clock": {
+   "value": 867.0,
+   "displayValue": "14:27"
+  },
+  "period": {
+   "number": 2
+  },
+  "start": {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/10?lang=en&region=us"
+   }
+  },
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/10?lang=en&region=us"
+  },
+  "participants": [
+   {
+    "type": "kicker",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3124084?lang=en&region=us"
+    }
+   },
+   {
+    "type": "scorer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3124084?lang=en&region=us"
+    }
+   },
+   {
+    "type": "snapper",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/13848?lang=en&region=us"
+    }
+   },
+   {
+    "type": "holder",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/12701?lang=en&region=us"
+    }
+   }
+  ],
+  "_event": "401873131"
+ },
+ "interception": {
+  "id": "4018731301902",
+  "text": "(Shotgun) S.Sanders pass short middle intended for D.Boston INTERCEPTED by A.Reese at NYG 37. A.Reese to CLV 49 for 14 yards (Z.Johnson).",
+  "type": {
+   "id": "26",
+   "text": "Pass Interception Return",
+   "abbreviation": "INTR"
+  },
+  "wallclock": "2026-12-20T19:22:43Z",
+  "scoringPlay": false,
+  "scoreValue": 0,
+  "statYardage": 14,
+  "clock": {
+   "value": 43.0,
+   "displayValue": "0:43"
+  },
+  "period": {
+   "number": 2
+  },
+  "start": {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/5?lang=en&region=us"
+   }
+  },
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/19?lang=en&region=us"
+  },
+  "participants": [
+   {
+    "type": "passer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4432762?lang=en&region=us"
+    }
+   },
+   {
+    "type": "passDefender",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4950400?lang=en&region=us"
+    }
+   },
+   {
+    "type": "returner",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4950400?lang=en&region=us"
+    }
+   },
+   {
+    "type": "tackler",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4247347?lang=en&region=us"
+    }
+   },
+   {
+    "type": "other",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4832800?lang=en&region=us"
+    }
+   }
+  ],
+  "_event": "401873130"
+ },
+ "reception_14": {
+  "id": "4018731261139",
+  "text": "(Shotgun) J.Allen pass short left to D.Moore to CHI 48 for 14 yards (I.Yiadom; D.Thieneman).",
+  "type": {
+   "id": "24",
+   "text": "Pass Reception",
+   "abbreviation": "REC"
+  },
+  "wallclock": "2026-12-20T02:07:23Z",
+  "scoringPlay": false,
+  "scoreValue": 0,
+  "statYardage": 14,
+  "clock": {
+   "value": 850.0,
+   "displayValue": "14:10"
+  },
+  "period": {
+   "number": 2
+  },
+  "start": {
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/2?lang=en&region=us"
+   }
+  },
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/2?lang=en&region=us"
+  },
+  "participants": [
+   {
+    "type": "passer",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3918298?lang=en&region=us"
+    }
+   },
+   {
+    "type": "receiver",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3915416?lang=en&region=us"
+    }
+   },
+   {
+    "type": "assistedBy",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3122797?lang=en&region=us"
+    }
+   },
+   {
+    "type": "assistedBy",
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4954445?lang=en&region=us"
+    }
+   }
+  ],
+  "_event": "401873126"
+ }
+}
