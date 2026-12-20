@@ -105,9 +105,7 @@ def _waiver_summary(res: dict) -> dict:
 
 
 def _sleeper_card(conn_factory, uid: str, lg: dict, week: int, season: int) -> dict:
-    from app.api.me import _get_my_posture
     from app.ingestion.sleeper import SleeperClient
-    from app.profiles.engine import compute_positional_needs
 
     conn = conn_factory()
     try:
@@ -133,7 +131,8 @@ def _sleeper_card(conn_factory, uid: str, lg: dict, week: int, season: int) -> d
             "record": {"wins": wins, "losses": losses, "pts": float(ms.get("fpts") or 0), "rank": rank},
             "url": f"https://sleeper.com/leagues/{lg['league_id']}/team",
         }
-        if league.get("status") in ("in_season", "complete") and mine:
+        # Sleeper flips a league to "post_season" once its playoffs start.
+        if league.get("status") in ("in_season", "post_season", "complete") and mine:
             lres = None
             try:
                 lres = lineup_sleeper(lg["league_id"], season, uid)
@@ -149,23 +148,35 @@ def _sleeper_card(conn_factory, uid: str, lg: dict, week: int, season: int) -> d
             except Exception as e:
                 card["waivers_error"] = str(e)
         if ltype == "dynasty":
-            posture = _get_my_posture(conn, uid, lg["league_id"])
-            is_override = conn.execute(
-                "SELECT 1 FROM user_posture_overrides WHERE user_id = ? AND league_id = ?",
-                (uid, lg["league_id"]),
-            ).fetchone() is not None
-            needs = None
-            try:
-                needs = compute_positional_needs(conn, uid, lg["league_id"]).get("needs")
-            except Exception:
-                pass
             card["dynasty"] = True
-            card["posture"] = {"value": posture, "is_override": is_override}
-            card["trade"] = trade_prompt(posture, wins, losses, rank, league.get("total_rosters") or 0, week, needs,
-                                         season_state=(card.get("season") or {}).get("state"))
+            try:
+                _dynasty_prompt(card, conn, uid, lg, wins, losses, rank, league, week)
+            except Exception as e:
+                logger.exception("dynasty trade prompt failed for %s", lg["league_id"])
+                card["trade_error"] = str(e)
         return card
     finally:
         conn.close()
+
+
+def _dynasty_prompt(card: dict, conn, uid: str, lg: dict, wins: int, losses: int, rank: int | None,
+                    league: dict, week: int) -> None:
+    from app.api.me import _get_my_posture
+    from app.profiles.engine import compute_positional_needs
+
+    posture = _get_my_posture(conn, uid, lg["league_id"])
+    is_override = conn.execute(
+        "SELECT 1 FROM user_posture_overrides WHERE user_id = ? AND league_id = ?",
+        (uid, lg["league_id"]),
+    ).fetchone() is not None
+    needs = None
+    try:
+        needs = compute_positional_needs(conn, uid, lg["league_id"]).get("needs")
+    except Exception:
+        pass
+    card["posture"] = {"value": posture, "is_override": is_override}
+    card["trade"] = trade_prompt(posture, wins, losses, rank, league.get("total_rosters") or 0, week, needs,
+                                 season_state=(card.get("season") or {}).get("state"))
 
 
 def _espn_card(lg: dict, week: int, season: int) -> dict:
@@ -215,6 +226,7 @@ def build_home(uid: str, leagues: list[dict], season: int = 2026) -> dict:
             else:
                 card = _sleeper_card(get_connection, uid, lg, week, season)
         except Exception as e:
+            logger.exception("home card failed for %s:%s", lg.get("platform"), lg.get("league_id"))
             card = {**lg, "type": "dynasty" if lg.get("dynasty") else "redraft", "error": str(e)}
         card["playoffs"] = playoff_status(uid, lg, season, week)
         return card

@@ -513,13 +513,17 @@ def build_feed(results: list[dict], status: dict, extras: dict, prev: dict, even
     stats_now: dict[str, dict] = {}
     prev_stats = prev_stats or {}
     live_stats = live_stats or {}
+    # Points are snapshotted per league ("lg|<platform>:<league_id>|<name>|<pos>"):
+    # leagues score differently, so a per-player max would jump whenever
+    # the set of leagues changes and invent "plays" from finished games.
     for m in results:
         lg = m.get("league") or ""
+        lkey = f"{m.get('platform')}:{m.get('league_id')}"
         for side, book in ((m.get("me"), mine_in), (m.get("opp"), opp_in)):
             for st in (side or {}).get("starters") or []:
                 k = f"{st['name']}|{st['pos']}"
                 book.setdefault(k, []).append(lg)
-                snapshot[k] = max(snapshot.get(k, 0.0), float(st["points"]))
+                snapshot[f"lg|{lkey}|{k}"] = float(st["points"])
                 snapshot.setdefault(f"meta|{k}", {"name": st["name"], "pos": st["pos"], "team": st["team"], "game": st["game"]})  # type: ignore[arg-type]
                 if st.get("sid") and st["sid"] in live_stats:
                     stats_now[k] = live_stats[st["sid"]]
@@ -532,16 +536,28 @@ def build_feed(results: list[dict], status: dict, extras: dict, prev: dict, even
 
     # 2. Scoring bursts since the last poll (kept ~20 min, fading).
     new_events = []
+    deltas: dict[str, list[float]] = {}
+    now_pts: dict[str, float] = {}
+    for sk, pts in snapshot.items():
+        if not sk.startswith("lg|"):
+            continue
+        k = sk.split("|", 2)[2]
+        now_pts[k] = max(now_pts.get(k, 0.0), float(pts))
+        before = prev.get(sk) if prev else None
+        if isinstance(before, (int, float)):
+            deltas.setdefault(k, []).append(float(pts) - float(before))
     if prev:
-        for k, pts in snapshot.items():
-            if k.startswith("meta|"):
-                continue
-            before = prev.get(k)
-            if before is None:
-                continue
-            delta = round(pts - float(before), 1)
+        for k, ds in deltas.items():
+            # Same league, same scoring: the biggest swing is the play.
+            delta = round(max(ds, key=abs), 1)
             if abs(delta) >= EVENT_MIN_DELTA:
                 meta = snapshot.get(f"meta|{k}") or {}
+                pts = now_pts[k]
+                # A game that was already final last poll has no new plays —
+                # a change there is a stat correction, not "just happened".
+                prev_game = (prev.get(f"meta|{k}") or {}).get("game") or {}
+                if (meta.get("game") or {}).get("state") == "post" and prev_game.get("state") == "post":
+                    continue
                 # Only describe when we hold the player's stat line from the
                 # previous poll — otherwise the "diff" would be his whole game.
                 why = describe_delta(prev_stats[k], stats_now[k]) if (k in stats_now and k in prev_stats) else ""
