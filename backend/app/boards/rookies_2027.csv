@@ -1,0 +1,137 @@
+player,pos,school,sf_consensus_rank,sf_avg,sf_best,sf_worst,sf_spread,sf_sources,q_consensus_rank,q_avg,q_sources,player_key
+Jeremiah Smith,WR,Ohio State,1,1,1,1,0,5,1,1,2,jeremiahsmith
+Charlie Becker,WR,Indiana,2,2.6,2,4,2,5,2,2.5,2,charliebecker
+Drew Mestemaker,QB,Oklahoma State,3,2.6,2,3,1,5,15,21.5,2,drewmestemaker
+Darian Mensah,QB,Miami,4,4.4,3,5,2,5,13,19.5,2,darianmensah
+Jadan Baugh,RB,Florida,5,7.2,4,11,7,5,3,3.5,2,jadanbaugh
+Nick Marsh,WR,Indiana,6,8.8,6,13,7,5,6,6,2,nickmarsh
+KJ Duff,WR,Rutgers,7,9.5,4,18,14,4,5,6,2,kjduff
+Reed Harris,WR,Arizona State,8,17.2,7,14,7,4,25,29.5,1,reedharris
+CJ Carr,QB,Notre Dame,9,10,4,20,16,5,19,24,2,cjcarr
+Kewan Lacy,RB,Ole Miss,10,20.8,9,14,5,3,7,7,2,kewanlacy
+Cam Coleman,WR,Texas,11,20.2,6,14,8,3,4,5.5,2,camcoleman
+Trey'Dez Green,TE,LSU,12,15,11,24,13,4,10,10.5,2,treydezgreen
+Jackson Harris,WR,LSU,13,19.8,7,16,9,4,,,0,jacksonharris
+Arch Manning,QB,Texas,14,22.4,5,29,24,4,16,22,2,archmanning
+Jamari Johnson,TE,Oregon,15,20.8,12,30,18,4,9,10.5,2,jamarijohnson
+Ahmad Hardy,RB,Missouri,16,25.6,13,25,12,4,8,9,2,ahmadhardy
+Trinidad Chambliss,QB,Ole Miss,17,29.4,11,21,10,3,29,31.5,1,trinidadchambliss
+Ryan Wingo,WR,Texas,18,22.5,19,28,9,4,31,33,2,ryanwingo
+Ryan Coleman-Williams,WR,Alabama,19,20,12,28,16,5,11,12.5,2,ryancolemanwilliams
+Isaac Brown,RB,Louisville,20,27.8,16,26,10,3,21,27.5,2,isaacbrown
+Austin Simmons,QB,Missouri,21,25.2,6,40,34,4,,,0,austinsimmons
+Jayden Maiava,QB,USC,22,32.2,20,38,18,3,37,40,2,jaydenmaiava
+Luke Reynolds,TE,Virginia Tech,23,29,10,47,37,4,54,49.5,1,lukereynolds
+Wyatt Young,WR,Oklahoma State,24,30,13,39,26,4,52,47.5,1,wyattyoung
+Nate Frazier,RB,Georgia,25,30.4,11,42,31,4,14,20,2,natefrazier
+Mark Fletcher,RB,Miami,26,34,15,19,4,2,12,14.5,2,markfletcher
+LJ Martin,RB,BYU,27,37,27,37,10,3,17,23,2,ljmartin
+Bryant Wesco,WR,Clemson,28,37.2,28,39,11,3,20,25,2,bryantwesco
+Deuce Alexander,WR,Ole Miss,29,30.2,12,38,26,4,36,39.5,1,deucealexander
+Dylan Riley,RB,Boise State,30,34.5,14,24,10,2,,,0,dylanriley
+Collin Dixon,WR,Illinois,31,41.2,16,24,8,2,,,0,collindixon
+Duce Robinson,WR,Florida State,32,35.5,17,39,22,3,27,30,2,ducerobinson
+Junior Sherrill,WR,Vanderbilt,33,36.2,19,51,32,3,,,0,juniorsherrill
+Wayshawn Parker,RB,Utah,34,46.2,29,31,2,2,,,0,wayshawnparker
+Amare Thomas,WR,Houston,35,37,17,45,28,3,42,41.5,1,amarethomas
+Isaiah Sategna III,WR,Oklahoma,36,40.5,27,47,20,3,22,27.5,2,isaiahsategna
+Sam Leavitt,QB,LSU,37,42.2,17,67,50,3,,,0,samleavitt
+Mario Craver,WR,Texas A&M,38,38.5,17,35,18,2,18,23.5,2,mariocraver
+Raleek Brown,RB,Texas,39,42.8,29,40,11,2,23,27.5,2,raleekbrown
+Conner Weigman,QB,Houston,40,41.2,22,43,21,2,,,0,connerweigman
+Terrance Carter,TE,Texas Tech,41,45.2,38,41,3,2,45,44,2,terrancecarter
+DJ Lagway,QB,Baylor,42,51,35,42,7,2,,,0,djlagway
+Jordan Faison,WR,Notre Dame,43,53,43,44,1,2,68,56.5,1,jordanfaison
+Chris Marshall,WR,Arkansas,44,49,42,57,15,3,,,0,chrismarshall
+Cayden Lee,WR,Missouri,45,49.2,24,46,22,2,73,57.5,1,caydenlee
+Carlos Hernandez,WR,Wake Forest,46,43.8,18,25,7,2,,,0,carloshernandez
+Cam Cook,RB,West Virginia,47,48.8,46,49,3,2,43,43.5,1,camcook
+Jelani Thurman,TE,North Carolina,48,54,41,50,9,2,,,0,jelanithurman
+Brendan Sorsby,QB,Texas Tech,49,46,33,49,16,2,66,55.5,1,brendansorsby
+Cooper Barkate,WR,Miami,50,49,33,63,30,2,55,50,1,cooperbarkate
+CJ Bailey,QB,NC State,51,50,36,64,28,2,,,0,cjbailey
+Rocky Beers,TE,Oklahoma,52,50.8,49,54,5,2,50,47,1,rockybeers
+Justin Bowick,WR,Oklahoma State,53,50.8,43,60,17,2,,,0,justinbowick
+DeSean Bishop,RB,Tennessee,54,43.8,23,50,27,2,35,39,2,deseanbishop
+Hollywood Smothers,RB,Texas,55,43.8,18,55,37,2,26,29.5,2,hollywoodsmothers
+Justice Haynes,RB,Georgia Tech,56,45.2,21,58,37,2,30,32.5,2,justicehaynes
+Nyck Harbor,WR,South Carolina,57,48.8,40,53,13,2,41,41,2,nyckharbor
+Jahiem White,RB,North Texas,58,48.8,22,71,49,2,51,47,1,jahiemwhite
+CJ Baxter,RB,Kentucky,59,49.8,32,65,33,2,39,40.5,2,cjbaxter
+TJ Moore,WR,Clemson,,48.8,44,44,,1,24,29,2,tjmoore
+Dante Moore,QB,Oregon,,40.2,10,10,,1,28,31,1,dantemoore
+Antwan Raymond,RB,Rutgers,,45.8,32,32,,1,32,34,1,antwanraymond
+Omarion Miller,WR,Arizona State,,47.5,39,39,,1,33,36,1,omarionmiller
+Cameron Dickey,RB,Texas Tech,,47,37,37,,1,34,37.5,1,camerondickey
+Wayne Knight,RB,UCLA,,49.5,47,47,,1,38,40.5,1,wayneknight
+DJ Vonnahme,TE,Iowa,,44.8,28,28,,1,40,41,1,djvonnahme
+LaNorris Sellers,QB,South Carolina,,45.2,30,30,,1,44,44,1,lanorrissellers
+Eugene Wilson III,WR,LSU,,,,,,0,46,45,1,eugenewilson
+Julian Sayin,QB,Ohio State,,50.8,52,52,,1,47,46,1,juliansayin
+J'Koby Williams,RB,Texas Tech,,49.2,19,19,,1,48,46,1,jkobywilliams
+Eric Singleton Jr.,WR,Florida,,54.8,41,41,,1,49,46,2,ericsingleton
+Fluff Bothwell,RB,Mississippi State,,53,61,61,,1,53,49,1,fluffbothwell
+Jayce Brown,WR,LSU,,,,,,0,56,50.5,1,jaycebrown
+Benjamin Brahmer,TE,Penn State,,53.2,62,62,,1,57,51.5,1,benjaminbrahmer
+Quintrevion Wisner,RB,Florida State,,52.2,31,31,,1,58,51.5,1,quintrevionwisner
+Danny Scudero,WR,Colorado,,,,,,0,59,52,1,dannyscudero
+Ian Strong,WR,Cal,,52,30,30,,1,60,53,1,ianstrong
+Dante Dowdell,RB,Georgia,,53.5,36,36,,1,61,53.5,1,dantedowdell
+Aneyas Williams,RB,Notre Dame,,,,,,0,62,53.5,1,aneyaswilliams
+Dorian Thomas,TE,Cal,,56,73,73,,1,63,54,1,dorianthomas
+Isaiah Horton,WR,Texas A&M,,,,,,0,64,54.5,1,isaiahhorton
+Waymond Jordan,RB,USC,,49.8,48,48,,1,65,55,1,waymondjordan
+Luke Hasz,TE,Ole Miss,,,,,,0,67,56,1,lukehasz
+A'Marion Peterson,RB,UTSA,,55.5,44,44,,1,69,56.5,1,amarionpeterson
+Isaiah Augustave,RB,South Carolina,,55.8,45,45,,1,70,57,1,isaiahaugustave
+Decker DeGraaf,TE,Washington,,,,,,0,71,57,1,deckerdegraaf
+Mike Matthews,WR,Tennessee,,51.8,56,56,,1,72,57.5,1,mikematthews
+Caleb Odom,TE,Ole Miss,,55.2,45,45,,1,74,58,1,calebodom
+Jambres Dubar,RB,Missouri State,,,,,,0,75,58,1,jambresdubar
+Keyjuan Brown,RB,Louisville,,56.2,74,74,,1,76,58.5,1,keyjuanbrown
+Evan Stewart,WR,Oregon,,,,,,0,77,58.5,2,evanstewart
+Cam Edwards,RB,Michigan State,,,,,,0,78,58.5,1,camedwards
+Lawson Luckie,TE,Georgia,,,,,,0,79,59,1,lawsonluckie
+Anthony Evans III,WR,Mississippi State,,,,,,0,80,59.5,1,anthonyevans
+Nico Iamaleava,QB,UCLA,,,,,,0,81,59.5,1,nicoiamaleava
+Braylon Staley,WR,Tennessee,,55.8,72,72,,1,82,60,1,braylonstaley
+Montravius Lloyd,RB,Pittsburgh,,,,,,0,83,60.5,1,montraviuslloyd
+Brett Norfleet,TE,Missouri,,,,,,0,84,60.5,1,brettnorfleet
+Jordan Marshall,RB,Michigan,,,,,,0,85,61,1,jordanmarshall
+Dorian Fleming,TE,Maryland,,,,,,0,86,61,1,dorianfleming
+Kenny Johnson,WR,Texas Tech,,56.5,75,75,,1,87,61.5,1,kennyjohnson
+Beau Sparks,WR,Texas State,,52.5,59,59,,1,,,0,beausparks
+Braden Pegan,WR,Utah,,49.5,22,22,,1,,,0,bradenpegan
+Chase Sowell,WR,Penn State,,52.5,34,34,,1,,,0,chasesowell
+Demond Williams Jr.,QB,Washington,,55.8,47,47,,1,,,0,demondwilliams
+Dilin Jones,RB,LSU,,50.2,25,25,,1,,,0,dilinjones
+Easton Messer,WR,FIU,,54.8,68,68,,1,,,0,eastonmesser
+Elija Lofton,TE,Miami,,56.5,50,50,,1,,,0,elijalofton
+Ethan Grunkemeyer,QB,Virginia Tech,,49.8,23,23,,1,,,0,ethangrunkemeyer
+Giovanni Lopez,QB,Wake Forest,,55,69,69,,1,,,0,giovannilopez
+Griffin Wilde,WR,Northwestern,,51.8,31,31,,1,,,0,griffinwilde
+Gunner Stockton,QB,Georgia,,52,32,32,,1,,,0,gunnerstockton
+Isaiah Myers,WR,Missouri State,,53.5,38,38,,1,,,0,isaiahmyers
+JJ Kohl,QB,FIU,,54.5,42,42,,1,,,0,jjkohl
+Jackson Arnold,QB,UNLV,,50.8,27,27,,1,,,0,jacksonarnold
+Jamal Roberts,RB,Missouri,,43,21,21,,1,,,0,jamalroberts
+Jared Richardson,WR,Duke,,55.2,45,45,,1,,,0,jaredrichardson
+John Mateer,QB,Oklahoma,,51,26,26,,1,,,0,johnmateer
+Jordan Dwyer,WR,TCU,,54.2,41,41,,1,,,0,jordandwyer
+Josh Derry,WR,UCF,,50.5,26,26,,1,,,0,joshderry
+Josh Hoover,QB,Indiana,,55.2,43,43,,1,,,0,joshhoover
+Kamari Moulton,RB,Iowa,,54.2,66,66,,1,,,0,kamarimoulton
+Katin Houser,QB,Illinois,,55.5,46,46,,1,,,0,katinhouser
+Kenny Minchey,QB,Kentucky,,54,40,40,,1,,,0,kennyminchey
+Lincoln Kienholz,QB,Louisville,,51.2,29,29,,1,,,0,lincolnkienholz
+Mario Sanders II,WR,Southern Miss,,55.5,46,46,,1,,,0,mariosanders
+Max Johnson,QB,Georgia Southern,,52.2,33,33,,1,,,0,maxjohnson
+Micahi Danzy,WR,Florida State,,55.2,70,70,,1,,,0,micahidanzy
+Michael Hawkins Jr.,QB,West Virginia,,51.5,30,30,,1,,,0,michaelhawkins
+Nico Brown,WR,Stanford,,52,32,32,,1,,,0,nicobrown
+Patrick Overmyer,TE,Houston,,56,48,48,,1,,,0,patrickovermyer
+Tayven Jackson,QB,North Texas,,52.5,34,34,,1,,,0,tayvenjackson
+Trey Owens,QB,Arkansas State,,55,44,44,,1,,,0,treyowens
+Umari Hatcher,WR,Syracuse,,50.8,27,27,,1,,,0,umarihatcher
+Walker Lyons,TE,BYU,,56.5,48,48,,1,,,0,walkerlyons
+Willie Rodriguez,TE,Kentucky,,49.2,21,21,,1,,,0,willierodriguez
