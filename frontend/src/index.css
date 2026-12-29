@@ -88,6 +88,16 @@
     --sidebar-border: oklch(0.3 0.01 70);
     --sidebar-ring: oklch(0.8 0.13 75);
     color-scheme: dark;
+    /* Height of the phone/tablet bottom tab bar (incl. the iPhone home
+       indicator inset). Fixed bottom panels and the page padding sit on top
+       of it; it's 0 once the desktop header nav takes over at lg. */
+    --mobile-nav-h: calc(3.5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 64rem) {
+    :root {
+        --mobile-nav-h: 0px;
+    }
 }
 
 .dark {

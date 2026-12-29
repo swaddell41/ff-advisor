@@ -1,7 +1,9 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { Routes, Route, Link, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Link, Navigate } from 'react-router-dom'
+import { LogOut } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { api } from '@/lib/api'
+import { DesktopNav, MobileTabBar } from '@/components/AppNav'
 import MyDashboard from '@/pages/MyDashboard'
 import Onboarding from '@/pages/Onboarding'
 const TradeHub = lazy(() => import('@/pages/TradeHub'))
@@ -20,22 +22,6 @@ import Home from '@/pages/Home'
 import Live from '@/pages/Live'
 
 const SIGNED_IN_KEY = 'ffa-signed-in'
-
-function NavLink({ to, children }: { to: string; children: React.ReactNode }) {
-  const { pathname } = useLocation()
-  const active = pathname === to || (to !== '/' && pathname.startsWith(to))
-  return (
-    <Link
-      to={to}
-      className={cn(
-        'text-sm transition-colors',
-        active ? 'text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'
-      )}
-    >
-      {children}
-    </Link>
-  )
-}
 
 function ageLabel(iso: string | null): string {
   if (!iso) return 'never'
@@ -74,7 +60,7 @@ function FreshnessChip() {
       disabled={refreshing}
       title="Re-pull rosters, this season's trades, and traded picks from Sleeper (grades any new trades). Values refresh separately via make snapshot."
       className={cn(
-        'text-xs px-2 py-1 rounded border font-mono transition-colors',
+        'text-xs px-2 py-1 max-lg:py-2 rounded border font-mono whitespace-nowrap transition-colors',
         refreshing
           ? 'border-border text-muted-foreground animate-pulse'
           : stale
@@ -87,21 +73,57 @@ function FreshnessChip() {
   )
 }
 
-function SessionBadge() {
+function signOut() {
+  api.logout().then(() => { localStorage.removeItem(SIGNED_IN_KEY); window.location.reload() })
+}
+
+function SessionBadge({ layout = 'inline' }: { layout?: 'inline' | 'sheet' }) {
   const [name, setName] = useState<string | null>(null)
   useEffect(() => {
     api.authMe().then(u => setName(u.display_name ?? u.username ?? u.user_id)).catch(() => {})
   }, [])
   if (!name) return null
+  if (layout === 'sheet') {
+    return (
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm text-muted-foreground truncate">
+          Signed in as <span className="text-foreground">{name}</span>
+        </span>
+        <button
+          onClick={signOut}
+          className="inline-flex shrink-0 items-center gap-2 min-h-11 px-3 border border-border text-sm text-muted-foreground hover:text-foreground"
+        >
+          <LogOut className="size-4" aria-hidden />
+          Sign out
+        </button>
+      </div>
+    )
+  }
   return (
     <span className="text-xs text-muted-foreground">
       {name}{' '}
       <button
-        onClick={() => api.logout().then(() => { localStorage.removeItem(SIGNED_IN_KEY); window.location.reload() })}
+        onClick={signOut}
         className="underline underline-offset-2 hover:text-foreground"
       >
         sign out
       </button>
+    </span>
+  )
+}
+
+function ValuesCredit() {
+  return (
+    <span className="text-xs text-muted-foreground whitespace-nowrap">
+      Values by{' '}
+      <a
+        href="https://rosteraudit.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline underline-offset-2 hover:text-foreground transition-colors"
+      >
+        RosterAudit.com
+      </a>
     </span>
   )
 }
@@ -137,43 +159,21 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border px-6 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-6">
-          <Link to="/" className="text-lg font-semibold tracking-tight hover:text-primary transition-colors">
+      <header className="border-b border-border pt-[env(safe-area-inset-top)]">
+        <div className="px-4 lg:px-6 py-2.5 lg:py-3 flex items-center justify-between gap-3">
+          <Link to="/" className="text-lg font-semibold tracking-tight whitespace-nowrap hover:text-primary transition-colors">
             Dynasty Advisor
           </Link>
-          <nav className="flex items-center gap-4">
-            <NavLink to="/">My Leagues</NavLink>
-            <NavLink to="/live">Live</NavLink>
-            <NavLink to="/dynasty">Dynasty</NavLink>
-            <NavLink to="/trade">Trade Hub</NavLink>
-            <NavLink to="/draft">Draft</NavLink>
-            <NavLink to="/rookie-draft">Rookie Draft</NavLink>
-            <NavLink to="/redraft">Redraft</NavLink>
-            <NavLink to="/lineup">Start/Sit</NavLink>
-            <NavLink to="/waivers">Waivers</NavLink>
-            <NavLink to="/season">Season</NavLink>
-            <NavLink to="/leagues">Browse Leagues</NavLink>
-          </nav>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="hidden lg:block"><SessionBadge /></div>
+            <FreshnessChip />
+            <div className="hidden lg:block"><ValuesCredit /></div>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
-          <SessionBadge />
-          <FreshnessChip />
-          <span className="text-xs text-muted-foreground">
-            Values by{' '}
-            <a
-              href="https://rosteraudit.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-foreground transition-colors"
-            >
-              RosterAudit.com
-            </a>
-          </span>
-        </div>
+        <DesktopNav className="hidden lg:flex" />
       </header>
 
-      <main className="px-6 py-6 max-w-[1400px] mx-auto">
+      <main className="px-4 lg:px-6 pt-6 pb-[calc(var(--mobile-nav-h)_+_1.5rem)] max-w-[1400px] mx-auto">
         <Suspense fallback={<div className="text-sm text-muted-foreground">Loading…</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -196,6 +196,16 @@ export default function App() {
         </Routes>
         </Suspense>
       </main>
+
+      <MobileTabBar
+        className="lg:hidden"
+        sheetFooter={
+          <div className="space-y-3">
+            <SessionBadge layout="sheet" />
+            <ValuesCredit />
+          </div>
+        }
+      />
     </div>
   )
 }
