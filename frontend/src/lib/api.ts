@@ -492,6 +492,70 @@ export interface ManagerProfile {
   anthropic_configured: boolean
 }
 
+// ---------------------------------------------------------------------------
+// Rookie draft
+// ---------------------------------------------------------------------------
+
+export interface RookieProspect {
+  player: string
+  pos: string
+  school: string
+  key: string
+  sf_rank: number
+  q_rank: number
+  sf_consensus: number | null
+  q_consensus: number | null
+  sf_avg: number | null
+  sf_best: number | null
+  sf_worst: number | null
+  spread: number | null
+  sf_sources: number
+  q_sources: number
+}
+
+export interface RookieTarget {
+  key: string
+  player: string
+  pos: string
+  school: string
+  rank: number
+  live_rank: number
+  p_available: number
+  fit: number
+}
+
+export interface RookiePick {
+  round: number
+  slot: number
+  overall: number
+  original_roster_id: number
+  owner_roster_id: number
+  via: string | null
+  made: boolean
+  targets: RookieTarget[]
+  available: RookieTarget[]
+  fallers: RookieTarget[]
+}
+
+export interface RookieLeaguePlan {
+  league_id: string
+  name: string
+  skipped?: string
+  error?: string
+  draft_league_id?: string
+  season?: number
+  format?: 'sf' | '1qb'
+  teams?: number
+  rounds?: number
+  draft_type?: 'snake' | 'linear'
+  draft_status?: string
+  order_basis?: 'set' | 'final' | 'projected'
+  picks_made?: number
+  needs?: Record<string, string>
+  my_picks?: RookiePick[]
+}
+
+
 async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(path, options)
   if (!res.ok) {
@@ -502,6 +566,12 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  getRookieBoard: (season = 2027) =>
+    apiFetch<{ season: number; players: RookieProspect[] }>(`/api/rookie-draft/board?season=${season}`),
+
+  getRookiePlan: (season = 2027) =>
+    apiFetch<{ season: number; leagues: RookieLeaguePlan[] }>(`/api/rookie-draft/plan?season=${season}`),
+
   getMe: () => apiFetch<{ user_id: string; username: string; display_name: string }>('/api/me'),
 
   getDashboard: () => apiFetch<DashboardData>('/api/me/dashboard'),

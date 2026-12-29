@@ -22,6 +22,7 @@ from app.api.me import router as me_router
 from app.api.espn import router as espn_router
 from app.api.redraft import router as redraft_router
 from app.api.home import router as home_router
+from app.api.rookie_draft import router as rookie_draft_router
 from app.auth import SESSION_COOKIE, current_session_user, get_session_user  # noqa: E402
 from app.db import get_connection, init_schema  # noqa: E402
 
@@ -54,6 +55,7 @@ app.include_router(me_router)
 app.include_router(espn_router)
 app.include_router(redraft_router)
 app.include_router(home_router)
+app.include_router(rookie_draft_router)
 
 
 @app.middleware("http")

@@ -11,6 +11,7 @@ import TradeDetail from '@/pages/TradeDetail'
 import ManagerList from '@/pages/ManagerList'
 const ManagerProfile = lazy(() => import('@/pages/ManagerProfile'))
 const DraftCompanion = lazy(() => import('@/pages/DraftCompanion'))
+const RookieDraft = lazy(() => import('@/pages/RookieDraft'))
 import RedraftEval from '@/pages/RedraftEval'
 import StartSit from '@/pages/StartSit'
 import Waivers from '@/pages/Waivers'
@@ -147,6 +148,7 @@ export default function App() {
             <NavLink to="/dynasty">Dynasty</NavLink>
             <NavLink to="/trade">Trade Hub</NavLink>
             <NavLink to="/draft">Draft</NavLink>
+            <NavLink to="/rookie-draft">Rookie Draft</NavLink>
             <NavLink to="/redraft">Redraft</NavLink>
             <NavLink to="/lineup">Start/Sit</NavLink>
             <NavLink to="/waivers">Waivers</NavLink>
@@ -179,6 +181,7 @@ export default function App() {
           <Route path="/dynasty" element={<MyDashboard />} />
           <Route path="/trade" element={<TradeHub />} />
           <Route path="/draft" element={<DraftCompanion />} />
+          <Route path="/rookie-draft" element={<RookieDraft />} />
           <Route path="/redraft" element={<RedraftEval />} />
           <Route path="/lineup" element={<StartSit />} />
           <Route path="/waivers" element={<Waivers />} />
