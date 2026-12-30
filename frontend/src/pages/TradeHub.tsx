@@ -895,7 +895,7 @@ function DealBuilder({
         // Desktop: full-height right panel. Mobile: bottom sheet.
         'fixed z-40 border-border bg-background/95 backdrop-blur flex flex-col',
         'lg:inset-y-0 lg:right-0 lg:w-[380px] lg:border-l',
-        'max-lg:inset-x-0 max-lg:bottom-0 max-lg:max-h-[65vh] max-lg:border-t'
+        'max-lg:inset-x-0 max-lg:bottom-(--mobile-nav-h) max-lg:max-h-[65vh] max-lg:border-t'
       )}
     >
       {/* Header */}
@@ -1145,7 +1145,7 @@ export default function TradeHub() {
             Start from what you need or what you're shopping — then build the deal.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <div className="flex rounded-lg border border-border overflow-hidden">
             {(['acquire', 'sell'] as const).map(m => (
               <button
