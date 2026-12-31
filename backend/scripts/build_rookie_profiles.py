@@ -14,6 +14,10 @@ usage, recruiting classes) instead of one call per player, so a run is about
 30 calls; the free tier allows 1,000 a month. Players it can't match by name
 and school get one player search each (capped).
 
+Or, with no laptop: add CFBD_API_KEY as a repository secret and run the
+"Rebuild rookie profiles" GitHub Action (.github/workflows/rookie-profiles.yml),
+which commits the JSON to main.
+
 Hand-filled fields in an existing JSON ("born": "YYYY-MM-DD", "combine": {...})
 are kept on rebuild.
 """

@@ -1,0 +1,70 @@
+# Rebuilds backend/app/boards/rookie_profiles_<season>.json (college stats,
+# usage and recruiting ranks for the Rookie Draft profile cards) from the
+# CollegeFootballData API, and commits it to main so the next deploy has it.
+#
+# Setup, once: add a repository secret named CFBD_API_KEY (Settings >
+# Secrets and variables > Actions) holding a free key from
+# https://collegefootballdata.com/key.
+# Run: Actions tab > "Rebuild rookie profiles" > Run workflow (works from
+# the GitHub mobile app too).
+name: Rebuild rookie profiles
+
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: Rookie class (draft year)
+        default: "2027"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rookie-profiles
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install requests
+        run: python -m pip install "requests>=2.32"
+
+      - name: Build profiles
+        working-directory: backend
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+          SEASON: ${{ inputs.season }}
+        run: |
+          if [ -z "$CFBD_API_KEY" ]; then
+            echo "::error::Add a repository secret named CFBD_API_KEY first (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          case "$SEASON" in
+            20[0-9][0-9]) ;;
+            *) echo "::error::Season must be a year like 2027."; exit 1 ;;
+          esac
+          python scripts/build_rookie_profiles.py --season "$SEASON" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the file if it changed
+        env:
+          SEASON: ${{ inputs.season }}
+        run: |
+          file="backend/app/boards/rookie_profiles_${SEASON}.json"
+          if git diff --quiet --exit-code -- "$file" && git ls-files --error-unmatch "$file" >/dev/null 2>&1; then
+            echo "No changes to $file." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$file"
+          git commit -m "Rebuild rookie profiles for ${SEASON}"
+          git push
