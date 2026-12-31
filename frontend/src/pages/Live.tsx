@@ -30,7 +30,7 @@ interface RZ { name: string; pos: string; team: string; league: string; situatio
 interface Conflict extends Agg { have_in: string[]; face_in: string[] }
 type FeedItem =
   | { kind: 'redzone'; score: number; mine: RZ[]; opp: RZ[] }
-  | { kind: 'score'; score: number; name: string; pos: string; team: string; delta: number; points: number; game?: { state: string; detail: string }; mine: string[]; opp: string[]; ts: number; why?: string; play?: string | null }
+  | { kind: 'score'; score: number; key: string; name: string; pos: string; team: string; delta: number; points: number; game?: { state: string; detail: string }; mine: string[]; opp: string[]; ts: number; why?: string; play?: string | null; when?: string; by_league?: { league: string; side: 'mine' | 'opp'; pts: number }[] }
   | { kind: 'matchup'; score: number; platform: string; league_id: string; live_players: number; margin: number }
   | { kind: 'conflicts'; score: number; live: number }
   | { kind: 'top'; score: number }
@@ -361,7 +361,7 @@ export default function Live() {
         const bad = f.opp.length > 0
         const age = data ? Math.max(0, Math.round((new Date(data.updated).getTime() / 1000 - f.ts) / 60)) : 0
         return (
-          <div key={`sc|${f.name}|${f.ts}`} className={cn('rounded-xl border p-3 flex items-center gap-3', good && !bad ? 'border-emerald-500/40 bg-emerald-500/5' : bad && !good ? 'border-amber-500/40 bg-amber-500/5' : 'border-border bg-card')}>
+          <div key={`sc|${f.key}`} className={cn('rounded-xl border p-3 flex items-center gap-3', good && !bad ? 'border-emerald-500/40 bg-emerald-500/5' : bad && !good ? 'border-amber-500/40 bg-amber-500/5' : 'border-border bg-card')}>
             <div className={cn('text-xl font-semibold tabular-nums shrink-0', f.delta > 0 ? (good && !bad ? 'text-emerald-400' : bad && !good ? 'text-amber-400' : '') : 'text-red-400')}>
               {f.delta > 0 ? '+' : ''}{f.delta.toFixed(1)}
             </div>
@@ -377,8 +377,14 @@ export default function Live() {
                 {good && <span className="text-emerald-400">yours in {f.mine.join(', ')}</span>}
                 {good && bad && ' · '}
                 {bad && <span className="text-amber-400">against you in {f.opp.join(', ')}</span>}
-                {age > 0 && ` · ${age}m ago`}
+                {f.when && ` · ${f.when}`}
+                {` · ${age > 0 ? `${age}m ago` : 'just now'}`}
               </div>
+              {f.by_league && new Set(f.by_league.map((b) => b.pts)).size > 1 && (
+                <div className="text-[11px] text-muted-foreground tabular-nums">
+                  {f.by_league.map((b) => `${b.league} ${b.pts > 0 ? '+' : ''}${b.pts.toFixed(1)}`).join(' · ')}
+                </div>
+              )}
             </div>
           </div>
         )
@@ -463,7 +469,7 @@ export default function Live() {
   // item, keep items ranked inside. Clear breaks, still dynamic.
   const SECTION: Record<FeedItem['kind'], { label: string; caption: (items: FeedItem[]) => string; accent: string }> = {
     redzone: { label: 'Red zone', caption: () => 'drives inside the 20 involving your players or your opponents\'', accent: 'text-red-400 border-red-500/40' },
-    score: { label: 'Just happened', caption: (it) => `${it.length} scoring play${it.length === 1 ? '' : 's'} in the last 20 minutes · newest and biggest first`, accent: 'text-emerald-400 border-emerald-500/40' },
+    score: { label: 'Just happened', caption: (it) => `${it.length} play${it.length === 1 ? '' : 's'} in your matchups from the last 20 minutes · from ESPN play-by-play, scored per league`, accent: 'text-emerald-400 border-emerald-500/40' },
     matchup: {
       label: 'Your matchups',
       caption: (it) => {
@@ -513,7 +519,7 @@ export default function Live() {
               <>
                 Week {data.week} · {live > 0 ? <span className="text-emerald-400">{live} game{live === 1 ? '' : 's'} in progress</span> : 'no games in progress'}
                 {closeLive > 0 && <> · <span className="text-amber-400" title={closeNames.join(' · ')}>{closeLive} close matchup{closeLive === 1 ? '' : 's'}</span> <span className="text-muted-foreground">({closeNames.join(', ')})</span></>}
-                {bursts > 0 && <> · {bursts} scoring play{bursts === 1 ? '' : 's'} in the last 20 min</>}
+                {bursts > 0 && <> · {bursts} play{bursts === 1 ? '' : 's'} in the last 20 min</>}
                 {(tally.won + tally.likelyWin + tally.lost + tally.likelyLoss) > 0 && (
                   <> · <span className="text-emerald-400">{tally.won + tally.likelyWin} win{tally.won + tally.likelyWin === 1 ? '' : 's'}</span>
                   {tally.likelyWin > 0 && <span className="text-muted-foreground"> ({tally.likelyWin} likely)</span>}
@@ -597,7 +603,7 @@ export default function Live() {
         <div className="text-sm text-muted-foreground">No in-season leagues yet — load one from <Link to="/lineup" className="underline underline-offset-2">Start/Sit</Link>.</div>
       )}
       <div className="text-xs text-muted-foreground pt-2">
-        Sections always run red zone → just happened → matchups → conflicts → leaderboards; within each, the hottest items first (scoring plays kept 20 min, matchups closest first).
+        Sections always run red zone → just happened → matchups → conflicts → leaderboards; within each, the hottest items first (plays from the last 20 min by when they happened, matchups closest first).
         Dots: <span className="text-emerald-400">●</span> playing · <span className="text-amber-400">●</span> yet to play · <span>●</span> final · <span className="text-red-400">●</span> bye.
       </div>
     </div>

@@ -246,8 +246,9 @@ def test_live_feed_ranks_by_salience():
                       "starters": [{"name": "Q", "pos": "QB", "team": "LAC", "points": 0.0, "game": g_pre}]},
                "opp": {"points": 0.0, "proj_remaining": 95.0, "in_play": 0, "yet_to_play": 9, "starters": []}}
     extras = {"red_zone": {"mine": [{"name": "Jef"}], "opp": []}, "conflicts": [], "top": {"mine": [{"name": "Jef"}], "opp": []}}
-    prev = {"Jef|WR": 11.0}   # Jef just went +7.2 since the last poll
-    feed, snap, events, _ = build_feed([close, blowout, dormant], {}, extras, prev, [], now=1000.0)
+    plays = [{"key": "p1|Jef", "name": "Jef", "pos": "WR", "team": "MIN", "delta": 7.2, "points": 18.2,
+              "game": g_in, "why": "TD catch", "play": "", "mine": ["Close"], "opp": [], "by_league": [], "ts": 990.0}]
+    feed = build_feed([close, blowout, dormant], {}, extras, plays, now=1000.0)
     kinds = [(f["kind"], f.get("league_id")) for f in feed]
     assert kinds[0][0] == "redzone"
     assert kinds[1][0] == "score" and feed[1]["delta"] == 7.2 and feed[1]["mine"] == ["Close"]
@@ -255,7 +256,6 @@ def test_live_feed_ranks_by_salience():
     assert order[0][1] == "1" and order[1][1] == "3" and order[2][1] == "2"   # close+live > undecided > blowout
     assert kinds[-1] == ("matchup", "2")                      # a decided blowout sinks below the leaderboards
     assert [k[0] for k in kinds].index("top") < len(kinds) - 1
-    assert snap["Jef|WR"] == 18.2 and len(events) == 1
 
 
 def test_frac_remaining_from_clock():
@@ -266,42 +266,6 @@ def test_frac_remaining_from_clock():
     assert frac_remaining("in", 1, "15:00") == 1.0
     assert frac_remaining("in", 2, "0:00", "Halftime") == 0.5
     assert frac_remaining("in", 5, "10:00", "OT") == 0.08
-
-
-def test_describe_delta_and_last_play_match():
-    from app.live import describe_delta, match_last_play
-    before = {"rec": 3, "rec_yd": 41, "rec_td": 0}
-    after = {"rec": 4, "rec_yd": 64, "rec_td": 1}
-    assert describe_delta(before, after) == "1 TD catch · +23 rec yds · +1 rec"
-    assert describe_delta({}, {"pass_yd": 45, "pass_int": 1}) == "+45 pass yds · INT thrown"
-    assert describe_delta(None, None) == ""
-    status = {"NYG": {"last_play": {"text": "J.Dart pass short right to G.Pickens for 23 yards, TOUCHDOWN.", "athletes": ["George Pickens"], "score_value": 6}}}
-    assert match_last_play(status, "NYG", "George Pickens") is not None
-    assert match_last_play(status, "NYG", "Cam Skattebo") is None
-    assert match_last_play(status, "DAL", "George Pickens") is None
-
-
-def test_feed_attributes_bursts_from_stat_diff():
-    from app.live import build_feed
-    g_in = {"state": "in", "detail": "Q4 7:00"}
-    res = [{"platform": "sleeper", "league_id": "1", "league": "L",
-            "me": {"points": 50.0, "proj_remaining": 5.0, "in_play": 1, "yet_to_play": 0,
-                   "starters": [{"sid": "77", "name": "George Pickens", "pos": "WR", "team": "DAL", "points": 18.2, "game": g_in}]},
-            "opp": {"points": 40.0, "proj_remaining": 0.0, "in_play": 0, "yet_to_play": 0, "starters": []}}]
-    extras = {"red_zone": {"mine": [], "opp": []}, "conflicts": [], "top": {"mine": [], "opp": []}}
-    prev = {"George Pickens|WR": 10.0}
-    prev_stats = {"George Pickens|WR": {"rec": 3, "rec_yd": 41}}
-    live_stats = {"77": {"rec": 4, "rec_yd": 64, "rec_td": 1}}
-    status = {"DAL": {"state": "in", "last_play": {"text": "J.Dart pass to G.Pickens for 23 yards, TOUCHDOWN.", "athletes": ["George Pickens"], "score_value": 6}}}
-    feed, _, events, stats_now = build_feed(res, status, extras, prev, [], 1000.0, prev_stats, live_stats)
-    ev = [f for f in feed if f["kind"] == "score"][0]
-    assert ev["delta"] == 8.2
-    assert ev["why"] == "1 TD catch · +23 rec yds · +1 rec"
-    assert "TOUCHDOWN" in ev["play"]
-    assert stats_now["George Pickens|WR"] == {"rec": 4, "rec_yd": 64, "rec_td": 1}
-    # First sighting of a player's stat line: no fabricated whole-game "diff".
-    feed2, _, _, _ = build_feed(res, status, extras, prev, [], 1000.0, {}, live_stats)
-    assert [f for f in feed2 if f["kind"] == "score"][0]["why"] == ""
 
 
 def test_median_block_and_verdict():
