@@ -513,6 +513,60 @@ export interface RookieProspect {
   q_sources: number
 }
 
+export interface RookieBoardRank {
+  board: string
+  rank: number | null
+  url: string
+}
+
+export interface RookieSeason {
+  season: number
+  team: string | null
+  passing?: Record<string, number>
+  rushing?: Record<string, number>
+  receiving?: Record<string, number>
+  passing_share?: Record<string, number>
+  rushing_share?: Record<string, number>
+  receiving_share?: Record<string, number>
+  usage?: Record<string, number>
+}
+
+export interface RookieRecruiting {
+  year: number
+  stars: number | null
+  rating: number | null
+  national_rank: number | null
+  position: string | null
+  position_rank: number | null
+  committed_to: string | null
+  high_school: string | null
+  hometown: string | null
+}
+
+export interface RookieProfile {
+  key: string
+  player: string
+  pos: string
+  school: string
+  sf_rank: number
+  q_rank: number
+  sf_best: number | null
+  sf_worst: number | null
+  spread: number | null
+  boards: { superflex: RookieBoardRank[]; one_qb: RookieBoardRank[]; agreement: 'tight' | 'some' | 'wide' | 'thin' }
+  college: {
+    loaded: boolean
+    built_at: string | null
+    source: string | null
+    bio: { hometown?: string } | null
+    seasons: RookieSeason[]
+    recruiting: RookieRecruiting | null
+  }
+  age: { age: number; basis: 'born' | 'hs_class'; born?: string; hs_class?: number } | null
+  combine: Record<string, string | number> | null
+  links: { site: string; what: string; kind: 'profile' | 'search'; url: string }[]
+}
+
 export interface RookieTarget {
   key: string
   player: string
@@ -568,6 +622,9 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
 export const api = {
   getRookieBoard: (season = 2027) =>
     apiFetch<{ season: number; players: RookieProspect[] }>(`/api/rookie-draft/board?season=${season}`),
+
+  getRookieProfile: (key: string, season = 2027) =>
+    apiFetch<RookieProfile>(`/api/rookie-draft/profile/${encodeURIComponent(key)}?season=${season}`),
 
   getRookiePlan: (season = 2027) =>
     apiFetch<{ season: number; leagues: RookieLeaguePlan[] }>(`/api/rookie-draft/plan?season=${season}`),

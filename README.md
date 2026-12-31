@@ -77,7 +77,7 @@ Open [http://localhost:5173](http://localhost:5173).
 
 ## Project structure
 
-- `backend/app/` — FastAPI. `api/` routers; engines: `acquire.py`, `sell.py`, `deals.py`, `profiles/`, `grading/` (dynasty), `redraft.py`, `lineup.py`, `waivers.py`, `live.py`, `home.py` (redraft hub), `draftboard.py` (extension board), `rookie_draft.py` (Rookie Draft tab: consensus rookie board in `boards/`, my picks per league, targets), `ingestion/` (Sleeper, RosterAudit, FantasyCalc, DynastyProcess). `db.py` is a dual backend: SQLite locally, Postgres (Neon) when `DATABASE_URL` is set.
+- `backend/app/` — FastAPI. `api/` routers; engines: `acquire.py`, `sell.py`, `deals.py`, `profiles/`, `grading/` (dynasty), `redraft.py`, `lineup.py`, `waivers.py`, `live.py`, `home.py` (redraft hub), `draftboard.py` (extension board), `rookie_draft.py` (Rookie Draft tab: consensus rookie board in `boards/`, my picks per league, targets), `rookie_profiles.py` (prospect cards; college data in `boards/rookie_profiles_<season>.json`, rebuilt with `CFBD_API_KEY=... make rookie-profiles`), `ingestion/` (Sleeper, RosterAudit, FantasyCalc, DynastyProcess). `db.py` is a dual backend: SQLite locally, Postgres (Neon) when `DATABASE_URL` is set.
 - `frontend/` — Vite + React SPA (see `frontend/README.md`).
 - `extension/` — MV3 draft assistant; `node extension/<name>-test.js` runs a suite (`make ext-test` runs them all).
 - `api/index.py` + `vercel.json` — the Vercel serverless entry (rewrites `/api/*` to FastAPI, SPA fallback for everything else, daily cron at `/api/cron/daily`).

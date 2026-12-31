@@ -1,4 +1,4 @@
-.PHONY: setup backend frontend ingest snapshot test backfill-rosters ext-test
+.PHONY: setup backend frontend ingest snapshot test backfill-rosters ext-test rookie-profiles
 
 # Detect Python: prefer pyenv 3.12, fall back to system python3
 PYTHON := $(shell \
@@ -34,6 +34,11 @@ frontend:
 # Run the full Sleeper ingestion pipeline
 ingest:
 	cd backend && $(PYTHON) scripts/ingest_leagues.py
+
+# Rebuild college stats + recruiting ranks for the rookie profile cards
+# (needs a free CollegeFootballData key: CFBD_API_KEY=... make rookie-profiles)
+rookie-profiles:
+	cd backend && $(PYTHON) scripts/build_rookie_profiles.py
 
 # Snapshot current RosterAudit values (run weekly)
 snapshot:
