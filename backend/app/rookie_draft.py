@@ -77,6 +77,12 @@ def _num(v: str | None) -> float | None:
         return None
 
 
+BOARD_SUMMARY_COLS = {
+    "sf_consensus_rank", "sf_avg", "sf_median", "sf_best", "sf_worst", "sf_spread", "sf_sources",
+    "sf_unranked_by", "q_consensus_rank", "q_avg", "q_sources",
+}
+
+
 @lru_cache(maxsize=4)
 def load_board(season: int = DEFAULT_SEASON) -> list[dict]:
     """Every prospect with a superflex board rank (sf_rank) and a 1QB board rank (q_rank)."""
@@ -102,6 +108,11 @@ def load_board(season: int = DEFAULT_SEASON) -> list[dict]:
             "q_consensus": _num(r.get("q_consensus_rank")),
             "q_avg": _num(r.get("q_avg")),
             "q_sources": int(_num(r.get("q_sources")) or 0),
+            # Each public board's rank (sf_<board> / q_<board> columns), for the profile card.
+            "src": {
+                k: int(v) for k, v in ((k, _num(r.get(k))) for k in r)
+                if (k.startswith("sf_") or k.startswith("q_")) and k not in BOARD_SUMMARY_COLS and v is not None
+            },
         })
 
     big = 10_000.0

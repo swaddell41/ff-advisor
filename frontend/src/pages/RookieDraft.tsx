@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { api, type RookieLeaguePlan, type RookiePick, type RookieProspect, type RookieTarget } from '@/lib/api'
 import { cn, errMsg } from '@/lib/utils'
+import { ProspectProfile, type ProspectRef } from '@/components/ProspectProfile'
 
 /**
  * Rookie draft: the consensus big board for the next rookie class, where I
@@ -44,6 +45,19 @@ function availability(rank: number, spread: number | null, overall: number, pick
   return Math.max(0, Math.min(1, 1 - phi((overall - 0.5 - (picksMade + rank)) / sd)))
 }
 
+// Any player name on the page opens his profile card.
+const OpenProfile = createContext<(p: ProspectRef) => void>(() => {})
+
+function PlayerName({ p, className }: { p: ProspectRef; className?: string }) {
+  const open = useContext(OpenProfile)
+  return (
+    <button type="button" onClick={() => open(p)}
+      className={cn('text-left underline decoration-dotted decoration-muted-foreground/50 underline-offset-4 hover:decoration-foreground', className)}>
+      {p.player}
+    </button>
+  )
+}
+
 function PosTag({ pos }: { pos: string }) {
   return <span className={cn('text-xs font-mono font-semibold', POS_STYLE[pos])}>{pos}</span>
 }
@@ -53,7 +67,7 @@ function TargetRow({ t, strong }: { t: RookieTarget; strong?: boolean }) {
     <div className="flex items-center gap-2 text-sm">
       <span className="w-6 text-right font-mono text-xs text-muted-foreground">{t.rank}</span>
       <PosTag pos={t.pos} />
-      <span className={cn(strong && 'font-medium')}>{t.player}</span>
+      <PlayerName p={t} className={cn(strong && 'font-medium')} />
       <span className="text-xs text-muted-foreground truncate">{t.school}</span>
       <span className="ml-auto font-mono text-xs text-muted-foreground">{pct(t.p_available)} there</span>
     </div>
@@ -212,7 +226,7 @@ function BigBoard({ players, leagues }: { players: RookieProspect[]; leagues: Ro
             {rows.map(({ p, rank, shot }) => (
               <tr key={p.key} className="border-b border-border/50 last:border-0">
                 <td className="text-right px-3 py-1.5 font-mono text-xs text-muted-foreground">{rank}</td>
-                <td className="px-3 py-1.5 font-medium">{p.player}</td>
+                <td className="px-3 py-1.5 font-medium"><PlayerName p={p} /></td>
                 <td className="px-3 py-1.5"><PosTag pos={p.pos} /></td>
                 <td className="px-3 py-1.5 text-muted-foreground">{p.school}</td>
                 <td className="text-right px-3 py-1.5 font-mono text-xs text-muted-foreground">
@@ -238,6 +252,7 @@ export default function RookieDraft() {
   const [leagues, setLeagues] = useState<RookieLeaguePlan[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [planError, setPlanError] = useState<string | null>(null)
+  const [profile, setProfile] = useState<{ prospect: ProspectRef | null; open: boolean }>({ prospect: null, open: false })
 
   useEffect(() => {
     api.getRookieBoard(SEASON).then((b) => setPlayers(b.players)).catch((e) => setError(errMsg(e)))
@@ -245,30 +260,38 @@ export default function RookieDraft() {
   }, [])
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold">Rookie Draft</h1>
-        <p className="text-sm text-muted-foreground max-w-3xl">
-          Where you pick in each dynasty league's {SEASON} rookie draft, and the best players likely
-          to be there. The board is a consensus of public superflex and 1QB rookie rankings, made
-          before the NFL draft. Until a league's order is set in Sleeper, it's projected as reverse
-          finish (playoff results, then record and points for), so leagues that seed by max PF or a
-          lottery can shift.
-        </p>
+    <OpenProfile.Provider value={(prospect) => setProfile({ prospect, open: true })}>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-xl font-semibold">Rookie Draft</h1>
+          <p className="text-sm text-muted-foreground max-w-3xl">
+            Where you pick in each dynasty league's {SEASON} rookie draft, and the best players likely
+            to be there. The board is a consensus of public superflex and 1QB rookie rankings, made
+            before the NFL draft. Tap a player's name for his profile. Until a league's order is set in
+            Sleeper, it's projected as reverse finish (playoff results, then record and points for), so
+            leagues that seed by max PF or a lottery can shift.
+          </p>
+        </div>
+
+        {planError && <p className="text-sm text-destructive">Couldn't load your picks: {planError}</p>}
+        {leagues == null && !planError && <p className="text-sm text-muted-foreground">Loading your picks…</p>}
+        {leagues && leagues.length === 0 && (
+          <p className="text-sm text-muted-foreground">No dynasty leagues imported yet.</p>
+        )}
+        {leagues && leagues.map((lg) => <LeagueSection key={lg.league_id} lg={lg} />)}
+
+        {error && <p className="text-sm text-destructive">Couldn't load the board: {error}</p>}
+        {players && (
+          // Remount once picks arrive so the league picker defaults to a league with picks.
+          <BigBoard key={leagues ? 'with-picks' : 'board-only'} players={players} leagues={leagues || []} />
+        )}
       </div>
-
-      {planError && <p className="text-sm text-destructive">Couldn't load your picks: {planError}</p>}
-      {leagues == null && !planError && <p className="text-sm text-muted-foreground">Loading your picks…</p>}
-      {leagues && leagues.length === 0 && (
-        <p className="text-sm text-muted-foreground">No dynasty leagues imported yet.</p>
-      )}
-      {leagues && leagues.map((lg) => <LeagueSection key={lg.league_id} lg={lg} />)}
-
-      {error && <p className="text-sm text-destructive">Couldn't load the board: {error}</p>}
-      {players && (
-        // Remount once picks arrive so the league picker defaults to a league with picks.
-        <BigBoard key={leagues ? 'with-picks' : 'board-only'} players={players} leagues={leagues || []} />
-      )}
-    </div>
+      <ProspectProfile
+        prospect={profile.prospect}
+        open={profile.open}
+        season={SEASON}
+        onClose={() => setProfile((s) => ({ ...s, open: false }))}
+      />
+    </OpenProfile.Provider>
   )
 }
